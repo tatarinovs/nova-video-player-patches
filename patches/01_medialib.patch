@@ -1,5 +1,5 @@
 diff --git a/build.gradle b/build.gradle
-index 3e8788c1..f987d7b7 100644
+index 8491117d..27b29087 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -113,9 +113,19 @@ android {
@@ -393,7 +393,7 @@ index 00000000..b85b4038
 +    }
 +}
 diff --git a/src/com/archos/mediacenter/utils/videodb/IndexHelper.java b/src/com/archos/mediacenter/utils/videodb/IndexHelper.java
-index d53f1662..924c2c3e 100644
+index d53f1662..2157f831 100644
 --- a/src/com/archos/mediacenter/utils/videodb/IndexHelper.java
 +++ b/src/com/archos/mediacenter/utils/videodb/IndexHelper.java
 @@ -82,6 +82,7 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
@@ -439,7 +439,20 @@ index d53f1662..924c2c3e 100644
                          listener.onScraperTaskResult(finalResult);
                      }
                  });
-@@ -266,32 +268,41 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
+@@ -163,7 +165,12 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
+ 
+         @Override
+         public void onParseFail(XmlDb.ParseResult parseResult) {
++            if (!mLocation.equals(parseResult.getLocation())) return;
+             XmlDb.getInstance().removeParseListener(this);
++            mRemoteXmlObserver = null;
++            // The remote resume point is optional: answer with the local info, otherwise the
++            // listener (the player waiting to start) never hears back after a parse timeout.
++            onVideoDbInfo(null, true);
+         }
+ 
+         @Override
+@@ -266,32 +273,41 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
  
          ContentResolver cr = mContext.getContentResolver();
          mLocalVideoInfo = mVideoId == -1 ? VideoDbInfo.fromUri(cr, mUri) : VideoDbInfo.fromId(cr, mVideoId);
@@ -494,7 +507,7 @@ index d53f1662..924c2c3e 100644
                  mHasRetrieveRemote = true;
                  XmlDb xmlDb = XmlDb.getInstance();
                  mRemoteXmlObserver = new XmlObserver(videoInfo.uri);
-@@ -300,12 +311,14 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
+@@ -300,12 +316,14 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
              }
              return;
          }
@@ -515,7 +528,7 @@ index d53f1662..924c2c3e 100644
          if (mListener != null) {
              if (log.isDebugEnabled()) log.debug("onVideoDbInfo {} {}", mLocalVideoInfo, mRemoteVideoInfo);
              mListener.onVideoDb(mLocalVideoInfo, mRemoteVideoInfo);
-@@ -316,10 +329,12 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
+@@ -316,10 +334,12 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
          if (mUri == null)
              return;
  
@@ -529,7 +542,7 @@ index d53f1662..924c2c3e 100644
                      mListener.onScraped(result);
              }
          };
-@@ -426,6 +441,8 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
+@@ -426,6 +446,8 @@ public class IndexHelper implements LoaderManager.LoaderCallbacks<Cursor>, Loade
                      else
                          values.putNull(VideoStore.Video.VideoColumns.ARCHOS_SUBTITLE_LANGUAGE);
                      resolver.update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values, where, null);
@@ -703,6 +716,31 @@ index 00000000..c111b023
 +        return s == null || s.trim().isEmpty();
 +    }
 +}
+diff --git a/src/com/archos/mediacenter/utils/videodb/XmlDb.java b/src/com/archos/mediacenter/utils/videodb/XmlDb.java
+index 1566e9c8..4337aa37 100644
+--- a/src/com/archos/mediacenter/utils/videodb/XmlDb.java
++++ b/src/com/archos/mediacenter/utils/videodb/XmlDb.java
+@@ -93,6 +93,10 @@ public class XmlDb implements Callback {
+             this.location = location;
+             this.success = success;
+         }
++
++        public Uri getLocation() {
++            return location;
++        }
+     }
+ 
+     private static class ContentHandler extends DefaultHandler {
+@@ -745,7 +749,8 @@ public class XmlDb implements Callback {
+         final ParseTask.Listener listener = new ParseTask.Listener() {
+             @Override
+             public void onResult(VideoDbInfo result) {
+-                mUiThreadHandler.removeMessages(MSG_PARSE_TIMEOUT);
++                // only this location's timeout: another parse in flight keeps its own
++                mUiThreadHandler.removeMessages(MSG_PARSE_TIMEOUT, videoFileUri);
+                 if (log.isDebugEnabled()) log.debug("onResult ");
+                 notifyChanged(videoFileUri, result != null);
+             }
 diff --git a/src/com/archos/medialib/MediaMetadata.java b/src/com/archos/medialib/MediaMetadata.java
 index 32d001b8..892bad41 100644
 --- a/src/com/archos/medialib/MediaMetadata.java
@@ -1046,6 +1084,113 @@ index 00000000..9326b908
 +        return hasLetter;
 +    }
 +}
+diff --git a/src/com/archos/mediascraper/preprocess/TvShowPathMatcher.java b/src/com/archos/mediascraper/preprocess/TvShowPathMatcher.java
+index 8e537aa4..5e9592cb 100644
+--- a/src/com/archos/mediascraper/preprocess/TvShowPathMatcher.java
++++ b/src/com/archos/mediascraper/preprocess/TvShowPathMatcher.java
+@@ -36,7 +36,8 @@ import static com.archos.mediascraper.preprocess.ParseUtils.yearExtractorEndStri
+  * <code>/Galactica/Season 1/galactica.ep3.avi</code><p>
+  * see <a href="http://wiki.xbmc.org/index.php?title=Video_library/Naming_files/TV_shows">XBMC Docu</a>
+  * <p>
+- * Name may only contain Alphanumerics separated by spaces
++ * The show folder may be named like <code>The Orville (2017)</code> or carry release garbage
++ * (<code>The.Orville.AV1.WEB-DLRip(1080p)</code>), which is cut off before the search.
+  */
+ class TvShowPathMatcher implements InputMatcher {
+     private static final Logger log = LoggerFactory.getLogger(TvShowPathMatcher.class);
+@@ -70,11 +71,12 @@ class TvShowPathMatcher implements InputMatcher {
+     // for episodes beyond 999 (e.g. 1000) we need to allow 4 digits but force the first digit to be 1 to avoid year matching
+     private static final String EPISODE_NUMBER = "1?\\d{1,3}";
+     private static final String NOT_DECIMAL = "(?!\\d).*";
+-    private static final String LETTER_NUMBER_SEP = "(?:[\\p{L}\\p{N}]++[\\s._-]*+)"; // contains no date between ()...
++    // any folder name: "(year)", release garbage etc. are cleaned in showFromFolder
++    private static final String SHOW_FOLDER = "[^/]++";
+ 
+     // Compared to above use of NOT_DECIMAL "(?!\\d).*" which is adding .* at the end compared to orignal string
+     private static final String SHOW_SEASON_EPISODE_PATH =
+-            CASE_INSENSITIVE + WHATEVER + SLASH + "(" + LETTER_NUMBER_SEP + "++" + ")" + SLASH +
++            CASE_INSENSITIVE + WHATEVER + SLASH + "(" + SHOW_FOLDER + ")" + SLASH +
+                     NOT_SLASH_LAZY + PREVIOUS_NOT_LETTER + SEASON + SEP_OPTIONAL + "(" + SEASON_NUMBER + ")" +
+                     NOT_DECIMAL + NOT_SLASH_GREEDY + SLASH + NOT_SLASH_LAZY + PREVIOUS_NOT_LETTER + EPISODE +
+                     SEP_OPTIONAL + "(" + EPISODE_NUMBER + ")" + NOT_DECIMAL + NOT_SLASH_GREEDY;
+@@ -97,7 +99,13 @@ class TvShowPathMatcher implements InputMatcher {
+         if (log.isDebugEnabled()) log.debug("matchesFileInput: processing {} and {}",
+                 (fileInput != null) ? fileInput.getPath() : null,
+                 (simplifiedUri != null) ? simplifiedUri.getPath() : null);
+-        return PATTERN_.matcher(fileInput.toString()).matches();
++        return getFileInputMatch(fileInput, simplifiedUri) != null;
++    }
++
++    // decoded path: "The%20Orville" in the URI string would end up in the show name
++    private static String matchInput(Uri file) {
++        String path = file.getPath();
++        return path != null ? path : file.toString();
+     }
+ 
+     @Override
+@@ -108,34 +116,43 @@ class TvShowPathMatcher implements InputMatcher {
+     @Override
+     public SearchInfo getFileInputMatch(Uri file, Uri simplifiedUri) {
+         if (log.isDebugEnabled()) log.debug("getFileInputMatch: processing {}", (file != null) ? file.getPath() : null);
+-        Matcher matcher = PATTERN_.matcher(file.toString());
++        if (file == null) return null;
++        Matcher matcher = PATTERN_.matcher(matchInput(file));
+         if (matcher.matches()) {
+-            String showName = ParseUtils.removeInnerAndOutterSeparatorJunk(matcher.group(1));
+-            Pair<String, String> nameYear = parenthesisYearExtractor(showName);
+-            String year = nameYear.second;
+-            if (! ParseUtils.isValidYear(year)) year = null;
+-            String name = cleanUpName(nameYear.first);
+-            Pair<String, String>  nameCountry = getCountryOfOrigin(name);
+             int season = StringUtils.parseInt(matcher.group(2), 0);
+             int episode = StringUtils.parseInt(matcher.group(3), 0);
+-            if (year == null || year.isEmpty()) { // if year empty perhaps this is Eric.2024-s01e01, find year in the end of the string
+-                nameYear = yearExtractorEndString(nameCountry.first);
+-                if (nameYear.first != null && ! nameYear.first.isEmpty()) { // do it only if the remaining name is not empty
+-                    if (ParseUtils.isValidYear(nameYear.second)) {
+-                        name = nameYear.first;
+-                        year = nameYear.second;
+-                    }
+-                }
+-            }
+-            if (log.isDebugEnabled()) log.debug("getFileInputMatch: {} season {} episode {} year {} country {}",
+-                    name, season, episode, year, nameCountry.second);
+-            return new TvShowSearchInfo(file, name, season, episode, year, nameCountry.second);
++            return showFromFolder(file, matcher.group(1), season, episode);
+         } else {
+             if (log.isDebugEnabled()) log.debug("getFileInputMatch: no match");
+         }
+         return null;
+     }
+ 
++    /**
++     * Builds the search info from a show folder name such as "The Orville (2017)",
++     * "The.Orville.2017.1080p" or "The.Orville.AV1.WEB-DLRip(1080p).8 bit.Djon".
++     * @return null if nothing but release garbage is left of the folder name
++     */
++    private static TvShowSearchInfo showFromFolder(Uri file, String folder, int season, int episode) {
++        // country and year are taken before separator cleanup, which also drops parentheses;
++        // country first: the year pattern would swallow the ")" of "Shameless (US) (2011)"
++        Pair<String, String> nameCountry = getCountryOfOrigin(ParseUtils.cutOffBeforeFirstGarbage(folder));
++        Pair<String, String> nameYear = parenthesisYearExtractor(nameCountry.first);
++        String year = ParseUtils.isValidYear(nameYear.second) ? nameYear.second : null;
++        String name = cleanUpName(ParseUtils.removeInnerAndOutterSeparatorJunk(nameYear.first));
++        if (year == null) { // if year empty perhaps this is Eric.2024/S01/..., find year in the end of the string
++            nameYear = yearExtractorEndString(name);
++            if (nameYear.first != null && ! nameYear.first.isEmpty() && ParseUtils.isValidYear(nameYear.second)) {
++                name = nameYear.first.trim();
++                year = nameYear.second;
++            }
++        }
++        if (name.isEmpty()) return null;
++        if (log.isDebugEnabled()) log.debug("showFromFolder: {} -> {} season {} episode {} year {} country {}",
++                folder, name, season, episode, year, nameCountry.second);
++        return new TvShowSearchInfo(file, name, season, episode, year, nameCountry.second);
++    }
++
+     @Override
+     public SearchInfo getUserInputMatch(String userInput, Uri file) {
+         return null;
 diff --git a/src/com/archos/mediascraper/themoviedb3/SearchShow.java b/src/com/archos/mediascraper/themoviedb3/SearchShow.java
 index 7205777a..ba3dabb6 100644
 --- a/src/com/archos/mediascraper/themoviedb3/SearchShow.java
@@ -1833,5 +1978,112 @@ index 00000000..0f8d575c
 +        assertEquals("Posledniy bogatir Kolobok", kolobokMovie.getName());
 +        assertEquals("2026", kolobokMovie.getYear());
 +        assertEquals("Последний богатир Колобок", TransliterateUtils.transliterateToCyrillic(kolobokMovie.getName()));
++    }
++}
+diff --git a/test/java/com/archos/mediascraper/preprocess/TvShowPathMatcherTest.java b/test/java/com/archos/mediascraper/preprocess/TvShowPathMatcherTest.java
+new file mode 100644
+index 00000000..4f32ab37
+--- /dev/null
++++ b/test/java/com/archos/mediascraper/preprocess/TvShowPathMatcherTest.java
+@@ -0,0 +1,101 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.mediascraper.preprocess;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertTrue;
++
++import android.net.Uri;
++
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++/**
++ * Show/season/episode paths: show folders with "(year)", "(US)" or release garbage.
++ */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = 33)
++public class TvShowPathMatcherTest {
++
++    private static TvShowSearchInfo match(Uri uri) {
++        TvShowPathMatcher matcher = TvShowPathMatcher.instance();
++        assertTrue("expected a match for " + uri, matcher.matchesFileInput(uri, null));
++        return (TvShowSearchInfo) matcher.getFileInputMatch(uri, null);
++    }
++
++    private static TvShowSearchInfo match(String path) {
++        return match(Uri.parse(path));
++    }
++
++    @Test
++    public void kodiStyleFolders() {
++        TvShowSearchInfo info = match("file:///series/Galactica/Season 1/galactica.ep3.avi");
++        assertEquals("Galactica", info.getShowName());
++        assertEquals(1, info.getSeason());
++        assertEquals(3, info.getEpisode());
++        assertNull(info.getFirstAiredYear());
++    }
++
++    @Test
++    public void yearInParentheses() {
++        TvShowSearchInfo info = match("smb://nas/video/The Orville (2017)/Season 01/episode 12.mkv");
++        assertEquals("The Orville", info.getShowName());
++        assertEquals("2017", info.getFirstAiredYear());
++        assertEquals(1, info.getSeason());
++        assertEquals(12, info.getEpisode());
++    }
++
++    @Test
++    public void yearAtEndWithoutParentheses() {
++        TvShowSearchInfo info = match("file:///video/Eric.2024/S01/E02.mkv");
++        assertEquals("Eric", info.getShowName());
++        assertEquals("2024", info.getFirstAiredYear());
++    }
++
++    @Test
++    public void countryOfOrigin() {
++        TvShowSearchInfo info = match("file:///video/Shameless (US) (2011)/Season 2/ep05.mkv");
++        assertEquals("Shameless", info.getShowName());
++        assertEquals("2011", info.getFirstAiredYear());
++        assertEquals("US", info.mCountryOfOrigin);
++    }
++
++    @Test
++    public void releaseGarbageInShowFolder() {
++        TvShowSearchInfo info = match(
++                "file:///x/video/The.Orville.AV1.WEB-DLRip(1080p).8 bit.Djon/S02.2018/S02E05.mkv");
++        assertEquals("The Orville", info.getShowName());
++        assertEquals(2, info.getSeason());
++        assertEquals(5, info.getEpisode());
++        assertNull(info.getFirstAiredYear());
++    }
++
++    @Test
++    public void encodedSpacesAreDecoded() {
++        TvShowSearchInfo info = match(Uri.parse("file:///x/video/The%20Orville%20(2017)/Season%203/E10.mkv"));
++        assertEquals("The Orville", info.getShowName());
++        assertEquals("2017", info.getFirstAiredYear());
++    }
++
++    @Test
++    public void garbageOnlyShowFolderIsRejected() {
++        assertFalse(TvShowPathMatcher.instance().matchesFileInput(
++                Uri.parse("file:///video/1080p/Season 1/E01.mkv"), null));
 +    }
 +}

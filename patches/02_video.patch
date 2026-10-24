@@ -127,10 +127,10 @@ index ba89ce31..f3f30ea7 100644
              <intent-filter>
                  <action android:name="archos.intent.action.RESUME_VIDEOPLAYER" />
 diff --git a/build.gradle b/build.gradle
-index b1f12925..0b8d89a1 100644
+index 0220a2c2..10cb5f7f 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -137,6 +137,10 @@ android {
+@@ -142,6 +142,10 @@ android {
          resValues = true
      }
      compileSdk = 37
@@ -141,7 +141,7 @@ index b1f12925..0b8d89a1 100644
      sourceSets {
          main {
              manifest.srcFile 'AndroidManifest.xml'
-@@ -174,7 +178,11 @@ android {
+@@ -190,7 +194,11 @@ android {
          println("defaultConfig archivesBaseName : " + archivesNameValue)
          println("defaultConfig versionName : " + versionName)
          println("defaultConfig versionCode : " + versionCode)
@@ -154,7 +154,7 @@ index b1f12925..0b8d89a1 100644
          if (project.hasProperty("sponsor")) {
              buildConfigField "boolean", "ENABLE_SPONSOR", "true"
          } else {
-@@ -311,6 +319,16 @@ android {
+@@ -327,6 +335,16 @@ android {
              includeAndroidResources = true
          }
          unitTests.all {
@@ -267,6 +267,96 @@ index 00000000..5603df7d
 +if "%OS%"=="Windows_NT" endlocal
 +
 +:omega
+diff --git a/res/layout-land/player_controller_inside.xml b/res/layout-land/player_controller_inside.xml
+index 1d4e544a..b1642165 100644
+--- a/res/layout-land/player_controller_inside.xml
++++ b/res/layout-land/player_controller_inside.xml
+@@ -233,4 +233,25 @@
+         android:elevation="10dp"
+         android:contentDescription="@null" />
+ 
++
++    <!-- Accumulated step seek offset ("+1:00"), centered above the seek bar for both directions -->
++    <TextView android:id="@+id/osd_seek_offset"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_above="@id/control_bar"
++        android:layout_alignWithParentIfMissing="true"
++        android:layout_centerHorizontal="true"
++        android:layout_marginBottom="16dp"
++        android:textColor="@color/white"
++        android:textSize="20sp"
++        android:textStyle="bold"
++        android:lineSpacingMultiplier="1.1"
++        android:background="@drawable/rounded_rectangle"
++        android:drawablePadding="6dp"
++        android:gravity="center_vertical"
++        android:visibility="invisible"
++        android:paddingStart="12dp"
++        android:paddingEnd="12dp"
++        android:paddingTop="6sp"
++        android:paddingBottom="6sp"/>
+ </com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
+diff --git a/res/layout-sw500dp-notouch/player_controller_inside.xml b/res/layout-sw500dp-notouch/player_controller_inside.xml
+index f14849ab..775a6420 100644
+--- a/res/layout-sw500dp-notouch/player_controller_inside.xml
++++ b/res/layout-sw500dp-notouch/player_controller_inside.xml
+@@ -211,4 +211,25 @@
+         android:paddingTop="6sp"
+         android:paddingBottom="6sp"/>
+ 
++
++    <!-- Accumulated step seek offset ("+1:00"), centered above the seek bar for both directions -->
++    <TextView android:id="@+id/osd_seek_offset"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_above="@id/control_bar"
++        android:layout_alignWithParentIfMissing="true"
++        android:layout_centerHorizontal="true"
++        android:layout_marginBottom="16dp"
++        android:textColor="@color/white"
++        android:textSize="20sp"
++        android:textStyle="bold"
++        android:lineSpacingMultiplier="1.1"
++        android:background="@drawable/rounded_rectangle"
++        android:drawablePadding="6dp"
++        android:gravity="center_vertical"
++        android:visibility="invisible"
++        android:paddingStart="12dp"
++        android:paddingEnd="12dp"
++        android:paddingTop="6sp"
++        android:paddingBottom="6sp"/>
+ </com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
+diff --git a/res/layout-sw600dp/player_controller_inside.xml b/res/layout-sw600dp/player_controller_inside.xml
+index 05f3b2c1..c075f18e 100644
+--- a/res/layout-sw600dp/player_controller_inside.xml
++++ b/res/layout-sw600dp/player_controller_inside.xml
+@@ -233,4 +233,25 @@
+         android:elevation="10dp"
+         android:contentDescription="@null" />
+ 
++
++    <!-- Accumulated step seek offset ("+1:00"), centered above the seek bar for both directions -->
++    <TextView android:id="@+id/osd_seek_offset"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_above="@id/control_bar"
++        android:layout_alignWithParentIfMissing="true"
++        android:layout_centerHorizontal="true"
++        android:layout_marginBottom="16dp"
++        android:textColor="@color/white"
++        android:textSize="20sp"
++        android:textStyle="bold"
++        android:lineSpacingMultiplier="1.1"
++        android:background="@drawable/rounded_rectangle"
++        android:drawablePadding="6dp"
++        android:gravity="center_vertical"
++        android:visibility="invisible"
++        android:paddingStart="12dp"
++        android:paddingEnd="12dp"
++        android:paddingTop="6sp"
++        android:paddingBottom="6sp"/>
+ </com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
 diff --git a/res/layout/player.xml b/res/layout/player.xml
 index 9e8d5020..ba3abd0f 100644
 --- a/res/layout/player.xml
@@ -304,8 +394,40 @@ index 9e8d5020..ba3abd0f 100644
 +        </LinearLayout>
 +    </FrameLayout>
  </RelativeLayout>
+diff --git a/res/layout/player_controller_inside.xml b/res/layout/player_controller_inside.xml
+index 8e7c9ef5..5b3511e3 100644
+--- a/res/layout/player_controller_inside.xml
++++ b/res/layout/player_controller_inside.xml
+@@ -244,4 +244,25 @@
+         android:elevation="10dp"
+         android:contentDescription="@null" />
+ 
+-</com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
+\ No newline at end of file
++
++    <!-- Accumulated step seek offset ("+1:00"), centered above the seek bar for both directions -->
++    <TextView android:id="@+id/osd_seek_offset"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_above="@id/control_bar"
++        android:layout_alignWithParentIfMissing="true"
++        android:layout_centerHorizontal="true"
++        android:layout_marginBottom="16dp"
++        android:textColor="@color/white"
++        android:textSize="20sp"
++        android:textStyle="bold"
++        android:lineSpacingMultiplier="1.1"
++        android:background="@drawable/rounded_rectangle"
++        android:drawablePadding="6dp"
++        android:gravity="center_vertical"
++        android:visibility="invisible"
++        android:paddingStart="12dp"
++        android:paddingEnd="12dp"
++        android:paddingTop="6sp"
++        android:paddingBottom="6sp"/>
++</com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
 diff --git a/res/values-ru/strings.xml b/res/values-ru/strings.xml
-index 2f752ef3..a8c35192 100644
+index 2f752ef3..06ee9a4e 100644
 --- a/res/values-ru/strings.xml
 +++ b/res/values-ru/strings.xml
 @@ -467,12 +467,12 @@
@@ -326,7 +448,7 @@ index 2f752ef3..a8c35192 100644
      <string name="preferences_enable_dynamic_audio_delay_title">Динамическая оценка задержки звука/видео</string>
      <string name="preferences_enable_dynamic_audio_delay_summary">Использовать динамическую оценку задержки для лучшей синхронизации звука и видео, особенно с гарнитурой Bluetooth. Отключите, если возникают проблемы с синхронизацией.</string>
      <string name="preferences_enable_spatialization_title">Платформенный преобразователь</string>
-@@ -871,9 +871,179 @@
+@@ -871,9 +871,204 @@
      <string name="enable_sponsor_summary">Перейти по ссылке для пожертвований: важна любая помощь проекту.</string>
      <string name="upgrade_info">Информация об обновлении</string>
      <string name="v5_v6_upgrade_info">ВНИМАНИЕ: Это обновление Nova потребует пересканировать всю библиотеку мультимедиа. Чтобы избежать проблем, настоятельно рекомендуется полностью переустановить программу. Пожалуйста, ознакомьтесь с FAQ для подробностей.</string>
@@ -508,6 +630,31 @@ index 2f752ef3..a8c35192 100644
 +        <item>HDR10+</item>
 +        <item>Dolby Vision</item>
 +    </string-array>
++    <string name="updater_check_title">Проверить обновления</string>
++    <string name="updater_checking">Поиск последней версии…</string>
++    <string name="updater_tile_update">Обновить Nova %1$s → %2$s</string>
++    <string name="updater_tile_update_named">Обновить Nova до v%1$s (сборка %2$d)</string>
++    <string name="updater_tile_update_code">Обновить Nova (сборка %1$d)</string>
++    <string name="updater_tile_update_summary">Доступна новая версия. Нажмите, чтобы обновить.</string>
++    <string name="updater_up_to_date_title">Обновлений нет</string>
++    <string name="updater_up_to_date">Nova %1$s — последняя версия.</string>
++    <string name="updater_available_title">Доступно обновление</string>
++    <string name="updater_available_message">Доступна Nova %1$s (%2$s). Скачать и установить сейчас?</string>
++    <string name="updater_download">Скачать</string>
++    <string name="updater_downloading">Загрузка обновления…</string>
++    <string name="updater_download_failed">Ошибка загрузки:</string>
++    <string name="updater_permission_title">Разрешите установку приложений</string>
++    <string name="updater_permission_message">Чтобы устанавливать приложения из Nova, Android нужно ваше разрешение. Откройте настройки, разрешите Nova установку неизвестных приложений и вернитесь сюда.</string>
++    <string name="updater_permission_required">Требуется разрешение на установку приложений.</string>
++    <string name="updater_permission_unavailable">На этом устройстве нет настроек установки приложений.</string>
++    <string name="updater_install_title">Установка обновления</string>
++    <string name="updater_install_message">Во время установки обновления Nova закроется. Продолжить?</string>
++    <string name="updater_install">Установить</string>
++    <string name="updater_install_success">Обновление установлено.</string>
++    <string name="updater_install_failed">Ошибка установки:</string>
++    <string name="updater_error_title">Не удалось проверить обновления</string>
++    <string name="updater_error">Не удалось проверить наличие обновлений:</string>
++    <string name="updater_no_asset">В последнем выпуске нет подходящего APK.</string>
  </resources>
 diff --git a/res/values/arrays.xml b/res/values/arrays.xml
 index e3f0e5f4..084a6ff1 100644
@@ -584,10 +731,10 @@ index e3f0e5f4..084a6ff1 100644
 +    </string-array>
  </resources>
 diff --git a/res/values/strings.xml b/res/values/strings.xml
-index 4ef2df73..381653c3 100644
+index 951f74b3..1604068b 100644
 --- a/res/values/strings.xml
 +++ b/res/values/strings.xml
-@@ -1051,6 +1051,33 @@
+@@ -1077,6 +1077,33 @@
      <string name="s_commentary">commentary</string>
      <string name="s_lyrics">lyrics</string>
      <string name="s_karaoke">karaoke</string>
@@ -621,7 +768,7 @@ index 4ef2df73..381653c3 100644
  
      <string name="ui_choice_title">It seems that you are using Nova Video Player on a TV.\nIf it is actually the case, we recommend using our new TV user interface</string>
      <string name="ui_choice_tv">TV interface</string>
-@@ -1058,4 +1085,9 @@
+@@ -1084,4 +1111,9 @@
      <string name="ui_choice_help">You can change your choice in the application settings later</string>
      <string name="workgroup">Workgroup</string>
  
@@ -661,12 +808,12 @@ index a3bace0a..59465676 100644
  </PreferenceScreen>
 +
 diff --git a/res/xml/preferences_video.xml b/res/xml/preferences_video.xml
-index a602e0fb..4ad28071 100644
+index 6635c68d..0c99624a 100644
 --- a/res/xml/preferences_video.xml
 +++ b/res/xml/preferences_video.xml
 @@ -99,6 +99,36 @@
              android:summary="@string/preferences_audio_speed_mode_summary"
-             android:title="@string/preferences_audio_speed_mode_title"
+             android:title="@string/player_pref_audio_speed_title"
              app:iconSpaceReserved="false"/>
 +        <ListPreference
 +            android:defaultValue="10"
@@ -1237,10 +1384,10 @@ index 00000000..15c79b36
 +    }
 +}
 diff --git a/src/main/java/com/archos/mediacenter/video/player/Player.java b/src/main/java/com/archos/mediacenter/video/player/Player.java
-index 70cbca45..66cdd76e 100644
+index 0b561447..5fb97719 100644
 --- a/src/main/java/com/archos/mediacenter/video/player/Player.java
 +++ b/src/main/java/com/archos/mediacenter/video/player/Player.java
-@@ -1289,6 +1289,9 @@ public class Player implements IPlayerControl,
+@@ -1293,6 +1293,9 @@ public class Player implements IPlayerControl,
          mSurfaceController.setVideoSize(mVideoWidth, mVideoHeight, mVideoAspect);
          if (mEffectRenderer != null)
                  mEffectRenderer.setVideoSize(mVideoWidth, mVideoHeight, mVideoAspect);
@@ -1824,7 +1971,7 @@ index fee3c1e4..ac405bd3 100644
          }
  
 diff --git a/src/main/java/com/archos/mediacenter/video/player/PlayerController.java b/src/main/java/com/archos/mediacenter/video/player/PlayerController.java
-index 12a61fd0..b40ad5d8 100644
+index 12a61fd0..6be4c65f 100644
 --- a/src/main/java/com/archos/mediacenter/video/player/PlayerController.java
 +++ b/src/main/java/com/archos/mediacenter/video/player/PlayerController.java
 @@ -126,13 +126,15 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
@@ -1844,7 +1991,15 @@ index 12a61fd0..b40ad5d8 100644
      public static final int SEEK_LONG_DELAY = 50;
      private static final int SEEK_ACCEL_MSECS[]  = {5000, 15000, 30000, 60000};
      private static final int SEEK_SHORT_MSEC     = SEEK_ACCEL_MSECS[0];
-@@ -219,6 +221,10 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -189,6 +191,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+     //private ImageButton         mFormatButton2;
+     private TextView            mOsdLeftTextView;
+     private TextView            mOsdRightTextView;
++    private TextView            mOsdSeekOffsetTextView;
+     private ImageView           mCentralPlayIcon;
+     private float               scrollGestureVertical = 0f;
+     private float               scrollGestureHorizontal = 0f;
+@@ -219,6 +222,10 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
      private boolean             mEnabled;
      private boolean             mDragging;
      private boolean             mSeekComplete;
@@ -1855,16 +2010,25 @@ index 12a61fd0..b40ad5d8 100644
      private int                 mSeekKeyDirection;
      private int                 mBarXYIconResource = R.drawable.video_format_arrow_horizontal;
  
-@@ -360,6 +366,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -360,6 +367,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
          mSeekWasPlaying = false;
          mIsStopped = false;
          mSeekComplete = true;
 +        mPendingStepSeek = false;
 +        mHandler.removeMessages(MSG_SEEK_COMMIT);
++        hideSeekOffsetOSD();
          mLastRelativePosition = mNextSeek = mLastSeek = -1;
          mLastCrop.bottom = mLastCrop.left = mLastCrop.right = mLastCrop.top = -1;
          mActionBarShowing = mControlBarShowing = mVolumeBarShowing = mSystemBarGone = false;
-@@ -1103,9 +1111,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -671,6 +681,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+             mControllerViewLeft.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+             mOsdLeftTextView = mControllerViewLeft.findViewById(R.id.osd_left);
+             mOsdRightTextView = mControllerViewLeft.findViewById(R.id.osd_right);
++            mOsdSeekOffsetTextView = mControllerViewLeft.findViewById(R.id.osd_seek_offset);
+             mControllerViewLeft.setOnKeyListener(new View.OnKeyListener() {
+                 @Override
+                 public boolean onKey(View v, int keyCode, KeyEvent event) {
+@@ -1103,9 +1114,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                      break;
                  case MSG_SEEK:
                      if (log.isDebugEnabled()) log.debug("Handle: MSG_SEEK");
@@ -1877,7 +2041,7 @@ index 12a61fd0..b40ad5d8 100644
                          int step;
                          if (mJoystickSeekingActive) {
                              // Seeking with a joystick => set either a slow or a fast seeking speed depending on
-@@ -1117,63 +1125,47 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1117,63 +1128,47 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                              step = getSeekAccelStep(mLongSeekTime);
                          }
  
@@ -1965,7 +2129,7 @@ index 12a61fd0..b40ad5d8 100644
                      }
                      setProgress();
                      break;
-@@ -1528,6 +1520,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1528,6 +1523,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
              return;
  
          mSeekComplete = true;
@@ -1987,7 +2151,7 @@ index 12a61fd0..b40ad5d8 100644
          if (mSeekComplete && !mDragging) {
              onSeekAndDraggingComplete();
          }
-@@ -1565,18 +1572,57 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1565,18 +1575,57 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
          }
      }
  
@@ -2053,7 +2217,7 @@ index 12a61fd0..b40ad5d8 100644
              if (mNextSeek == -1) {
                  mNextSeek = mLastRelativePosition = Player.sPlayer.getRelativePosition();
              }
-@@ -1601,12 +1647,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1601,12 +1650,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
              }
          }
  
@@ -2081,7 +2245,7 @@ index 12a61fd0..b40ad5d8 100644
          }
          updatePauseButton();
          if (longPress) {
-@@ -1637,6 +1692,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1637,6 +1695,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
  
              mDragging = true;
              mSeekComplete = false;
@@ -2090,7 +2254,7 @@ index 12a61fd0..b40ad5d8 100644
  
              // By removing these pending progress messages we make sure
              // that a) we won't update the progress while the user adjusts
-@@ -2110,7 +2167,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -2110,7 +2170,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                              hideOsdHandler.removeCallbacks(hideOsdRunnable);
                              hideOsdHandler.postDelayed(hideOsdRunnable, 300);
                          }
@@ -2099,7 +2263,7 @@ index 12a61fd0..b40ad5d8 100644
                      }
                  } else {
                      // Bottom 25% left: decrease audio speed
-@@ -2131,7 +2188,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -2131,7 +2191,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                              hideOsdHandler.removeCallbacks(hideOsdRunnable);
                              hideOsdHandler.postDelayed(hideOsdRunnable, 300);
                          }
@@ -2108,34 +2272,45 @@ index 12a61fd0..b40ad5d8 100644
                      }
                  } else {
                      // Bottom 25% right: increase audio speed
-@@ -2234,6 +2291,26 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -2234,6 +2294,37 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
          if (log.isDebugEnabled()) log.debug("showAudioSpeedOSD: audioSpeed={}", audioSpeed);
      }
  
-+    /** Shows the offset collected by the step presses (e.g. "+1:00") until the seek is sent. */
++    private final Runnable hideSeekOffsetRunnable = new Runnable() {
++        @Override
++        public void run() {
++            if (mOsdSeekOffsetTextView != null) mOsdSeekOffsetTextView.setVisibility(View.INVISIBLE);
++        }
++    };
++
++    /**
++     * Shows the offset collected by the step presses (e.g. "+1:00") until the seek is sent,
++     * centered above the seek bar whatever the direction.
++     */
 +    private void showSeekOffsetOSD(int seekDelay) {
-+        if (mLastRelativePosition != -1 || mNextSeek < 0) return;
++        if (mLastRelativePosition != -1 || mNextSeek < 0 || mOsdSeekOffsetTextView == null) return;
 +        int offset = mNextSeek - mSeekOrigin;
-+        TextView shown = offset < 0 ? mOsdLeftTextView : mOsdRightTextView;
-+        TextView hidden = offset < 0 ? mOsdRightTextView : mOsdLeftTextView;
-+        if (shown == null) return;
 +        int seconds = Math.abs(offset) / 1000;
 +        String text = (offset < 0 ? "−" : "+") + (seconds >= 3600
 +                ? String.format(Locale.US, "%d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60)
 +                : String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60));
 +        Drawable osdIcon = getDrawable(mContext, offset < 0 ? R.drawable.media_fast_rewind : R.drawable.media_fast_forward);
-+        shown.setText(text);
-+        shown.setCompoundDrawablesWithIntrinsicBounds(osdIcon, null, null, null);
-+        shown.setVisibility(View.VISIBLE);
-+        if (hidden != null) hidden.setVisibility(View.INVISIBLE);
-+        hideOsdHandler.removeCallbacks(hideOsdRunnable);
-+        hideOsdHandler.postDelayed(hideOsdRunnable, seekDelay + 500);
++        mOsdSeekOffsetTextView.setText(text);
++        mOsdSeekOffsetTextView.setCompoundDrawablesWithIntrinsicBounds(osdIcon, null, null, null);
++        mOsdSeekOffsetTextView.setVisibility(View.VISIBLE);
++        hideOsdHandler.removeCallbacks(hideSeekOffsetRunnable);
++        hideOsdHandler.postDelayed(hideSeekOffsetRunnable, seekDelay + 500);
++    }
++
++    private void hideSeekOffsetOSD() {
++        hideOsdHandler.removeCallbacks(hideSeekOffsetRunnable);
++        hideSeekOffsetRunnable.run();
 +    }
 +
      public boolean hasFocus() {
          // TODO Auto-generated method stub
          return mControlBar.isFocused() || mVolumeBar.isFocused();
-@@ -2372,6 +2449,10 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -2372,6 +2463,10 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                                  onSeek(-1, true);
                              }
                              return true;
@@ -2146,7 +2321,7 @@ index 12a61fd0..b40ad5d8 100644
                          case KeyEvent.KEYCODE_MEDIA_NEXT:
                          case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
                              return true; // do nothing
-@@ -2477,21 +2558,17 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -2477,27 +2572,43 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                          case KeyEvent.KEYCODE_PROG_BLUE:
                              mSettings.switchAudioTrack();
                              return true;
@@ -2172,11 +2347,38 @@ index 12a61fd0..b40ad5d8 100644
                              return true;
                      }
                  }
+             }
+ 
+-        return false;
++        // Never let a media key fall through to the framework (e.g. while preparing or switching
++        // videos): it would be routed to the last active media session, i.e. another app's player.
++        return isMediaSessionKey(keyCode);
++    }
++
++    private static boolean isMediaSessionKey(int keyCode) {
++        switch (keyCode) {
++            case KeyEvent.KEYCODE_MEDIA_PLAY:
++            case KeyEvent.KEYCODE_MEDIA_PAUSE:
++            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
++            case KeyEvent.KEYCODE_HEADSETHOOK:
++            case KeyEvent.KEYCODE_MEDIA_STOP:
++            case KeyEvent.KEYCODE_MEDIA_NEXT:
++            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
++            case KeyEvent.KEYCODE_MEDIA_REWIND:
++            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
++            case KeyEvent.KEYCODE_MEDIA_RECORD:
++                return true;
++            default:
++                return false;
++        }
+     }
+     Toast mSeekToast = null;
+     private void seekToPercent(int percent) {
 diff --git a/src/main/java/com/archos/mediacenter/video/player/PlayerService.java b/src/main/java/com/archos/mediacenter/video/player/PlayerService.java
-index 505093a4..52985bc9 100644
+index bf504c13..35f1f71d 100644
 --- a/src/main/java/com/archos/mediacenter/video/player/PlayerService.java
 +++ b/src/main/java/com/archos/mediacenter/video/player/PlayerService.java
-@@ -61,7 +61,9 @@ import com.archos.mediacenter.utils.introdb.IntroDbQueryParams;
+@@ -62,7 +62,9 @@ import com.archos.mediacenter.utils.introdb.IntroDbQueryParams;
  import com.archos.mediacenter.utils.introdb.IntroSegments;
  import com.archos.mediacenter.utils.trakt.Trakt;
  import com.archos.mediacenter.utils.trakt.TraktService;
@@ -2186,7 +2388,7 @@ index 505093a4..52985bc9 100644
  import com.archos.mediacenter.utils.videodb.VideoDbInfo;
  import com.archos.mediacenter.video.CustomApplication;
  import com.archos.mediacenter.video.R;
-@@ -271,6 +273,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -272,6 +274,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      public PlayerState  mPlayerState = PlayerState.INIT;
      private MediaSession mSession;
      private UpdateNextTask mUpdateNextTask;
@@ -2194,7 +2396,7 @@ index 505093a4..52985bc9 100644
      private Uri mNextUri;
      private long mNextVideoId;
      // keep in sync with res/values/arrays.xml - pref_play_mode_entries
-@@ -280,6 +283,85 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -281,6 +284,85 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      private static final int PLAYMODE_REPEAT_FOLDER = 3;
      private static final int PLAYMODE_BINGE = 4;
  
@@ -2280,7 +2482,7 @@ index 505093a4..52985bc9 100644
      public static final int LAST_POSITION_UNKNOWN = -1;
      public static final int LAST_POSITION_END = -2;
  
-@@ -441,7 +523,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -442,7 +524,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                  Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                          ? mIntent.getSerializableExtra(VIDEO, Video.class)
                          : (Video) mIntent.getSerializableExtra(VIDEO),
@@ -2289,7 +2491,7 @@ index 505093a4..52985bc9 100644
          if (!sync) { // seems to be always the case in the calls
              mUpdateNextTask.setListener(new UpdateNextTask.Listener() {
                  @Override
-@@ -494,9 +576,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -495,9 +577,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
              mPlayer.setLooping(false);
              if (PLAYMODE_SINGLE == newPlaymode) {
                  if (log.isDebugEnabled()) log.debug("setPlaymode: PLAYMODE_SINGLE");
@@ -2306,7 +2508,7 @@ index 505093a4..52985bc9 100644
              } else if (PLAYMODE_FOLDER == newPlaymode) {
                  if (log.isDebugEnabled()) log.debug("setPlaymode: PLAYMODE_FOLDER");
                  updateNextVideo(false, false, wait);
-@@ -512,6 +598,60 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -513,6 +599,60 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          }
      }
  
@@ -2367,7 +2569,7 @@ index 505093a4..52985bc9 100644
      /*
          TO TEST
          Indexing
-@@ -677,15 +817,30 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -678,15 +818,30 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                  break;
          }
          if (log.isDebugEnabled()) log.debug("onStart() {}", mUri);
@@ -2400,7 +2602,7 @@ index 505093a4..52985bc9 100644
              // Reusing metadata must not turn an explicit external position=0 (or malformed
              // position command) into a database resume for a new playback of the same URI.
              if (PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(
-@@ -1016,7 +1171,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1017,7 +1172,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          if(mTorrentFilePosition==-1)
              prepareSubs();
          if(mPlayerFrontend!=null)
@@ -2409,7 +2611,7 @@ index 505093a4..52985bc9 100644
          final int generation = ++mSourceRequestGeneration;
          final Player player = mPlayer;
          final Uri uri = mStreamingUri;
-@@ -1071,6 +1226,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1072,6 +1227,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
  
          void setUri(Uri mUri, Uri streamingUri);
  
@@ -2421,7 +2623,7 @@ index 505093a4..52985bc9 100644
          void setVideoInfo(VideoDbInfo mVideoInfo);
  
          void onEnd();
-@@ -1246,6 +1406,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1247,6 +1407,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                  mUpdateNextTask.setListener(null);
                  mUpdateNextTask = null;
              }
@@ -2433,7 +2635,7 @@ index 505093a4..52985bc9 100644
              if (PERIODIC_BOOKMARK_SAVE)
                  mHandler.removeCallbacks(mAutoSaveTask);
              if (mAutoSkipTask != null)
-@@ -1275,7 +1440,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1276,7 +1441,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          mPlayerFrontend= playerFrontend;
  
          if(mUri!=null)
@@ -2442,7 +2644,7 @@ index 505093a4..52985bc9 100644
          if (log.isDebugEnabled()) log.debug("switchPlayerFrontend {}", String.valueOf(mVideoInfo != null));
  
          if(mVideoInfo!=null)
-@@ -1510,9 +1675,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1511,9 +1676,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      private void requestVideoDb() {
          if (log.isDebugEnabled()) log.debug("requestVideoDb");
          mDatabaseInfoHasBeenRetrieved= true;
@@ -2455,7 +2657,7 @@ index 505093a4..52985bc9 100644
      }
  
      private class VideoObserver extends ContentObserver implements IndexHelper.ScraperTask.Listener {
-@@ -1549,19 +1716,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1550,19 +1717,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
  
          @Override
          public void onScraperTaskResult(ScrapeDetailResult result) {
@@ -2469,14 +2671,14 @@ index 505093a4..52985bc9 100644
 -                }
 -                else
 -                    mScraperTag = result.tag; // save it, it will be retrieved when index has worked
--                if (ArchosFeatures.isAndroidTV(PlayerService.this) && !PrivateMode.isActive())
+-                if (!PrivateMode.isActive())
 -                updateNowPlayingMetadata();
 -            }*/
 +            onScraped(result);
          }
      }
  
-@@ -1600,8 +1755,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1601,8 +1756,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          if (!PrivateMode.isActive()&&mVideoInfo!=null) {
              mVideoInfo.lastTimePlayed = Long.valueOf(System.currentTimeMillis() / 1000L);
          }
@@ -2486,10 +2688,10 @@ index 505093a4..52985bc9 100644
 +            mUri = mVideoInfo.uri;
 +            mIntent.setData(mUri);
 +        }
-         if (ArchosFeatures.isAndroidTV(this) && !PrivateMode.isActive()) {
+         if (!PrivateMode.isActive()) {
              updateNowPlayingMetadata();
          }
-@@ -1653,7 +1810,21 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1654,7 +1811,21 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      }
  
      @Override
@@ -2504,7 +2706,7 @@ index 505093a4..52985bc9 100644
 +            if (mPlayerFrontend != null) {
 +                mPlayerFrontend.setVideoInfo(mVideoInfo);
 +            }
-+            if (ArchosFeatures.isAndroidTV(this) && !PrivateMode.isActive()) {
++            if (!PrivateMode.isActive()) {
 +                updateNowPlayingMetadata();
 +            }
 +        }
@@ -2512,7 +2714,7 @@ index 505093a4..52985bc9 100644
  
      private void postPreparedAndVideoDb() {
          if (log.isDebugEnabled()) log.debug("postPreparedAndVideoDb");
-@@ -1852,7 +2023,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1853,7 +2024,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
  
      public void requestIndexAndScrap(){
          if (!PrivateMode.isActive()) {
@@ -2521,7 +2723,7 @@ index 505093a4..52985bc9 100644
                  mHasRequestedIndexing = true;
  
                  getContentResolver().registerContentObserver(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, true, mVideoObserver);
-@@ -1906,15 +2077,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1907,15 +2078,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
              if(mPlayerFrontend!=null) {
                  mPlayerFrontend.onCompletion();
              }
@@ -2539,7 +2741,7 @@ index 505093a4..52985bc9 100644
              mVideoId = mNextVideoId;
              mNextUri = null;
              mNextVideoId = -1;
-@@ -2714,23 +2878,46 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -2722,24 +2886,47 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          mSession.setActive(false);
      }
  
@@ -2552,6 +2754,7 @@ index 505093a4..52985bc9 100644
       * Update title and pic on now playing card
       */
      private void updateNowPlayingMetadata() {
+         if (mSession == null || mVideoInfo == null) return;
          MediaMetadata.Builder metadataBuilder = new MediaMetadata.Builder();
 -        String title = mVideoInfo.scraperTitle!=null?mVideoInfo.scraperTitle:mVideoInfo.title!=null?mVideoInfo.title:FileUtils.getFileNameWithoutExtension(mUri);
 +        String title;
@@ -3121,10 +3324,10 @@ index bfd068bc..b6630003 100644
                      }
                      if (log.isDebugEnabled()) log.debug("onResumeReady: subPath {} -> subUri {}-> subLanguage {}", subPath, subUri, subLanguage);
 diff --git a/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java b/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java
-index 7c62421f..a7d7a0fa 100644
+index 34ba1ac4..e1eb6966 100644
 --- a/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java
 +++ b/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java
-@@ -162,6 +162,13 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
+@@ -174,6 +174,13 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
      public static final String AUDIO_SPEED_MODE_AUDIOTRACK = "1";
      public static final String AUDIO_SPEED_MODE_ATEMPO = "2";
      public static final String AUDIO_SPEED_MODE_SONIC = "3";
@@ -3138,7 +3341,7 @@ index 7c62421f..a7d7a0fa 100644
      public static final String KEY_ENABLE_DYNAMIC_AUDIO_DELAY = "enable_dynamic_audio_delay";
      public static final String KEY_ACTIVATE_REFRESHRATE_SWITCH = "enable_tv_refreshrate_switch_mode";
      public static final String KEY_ACTIVATE_3D_SWITCH = "activate_tv_switch";
-@@ -576,6 +583,41 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
+@@ -899,6 +906,41 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
          return isAudioSpeedEnabled(PreferenceManager.getDefaultSharedPreferences(context));
      }
  

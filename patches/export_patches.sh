@@ -11,9 +11,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 ROOT_BASE=eacf19d        # aos-AVP: core.mk
-MEDIALIB_BASE=3e904a4e   # MediaLib: upstream v6.4-lint (v6.5.3)
-VIDEO_BASE=8ddc54e0      # Video: upstream v6.4-lint (v6.5.3)
-FILECORE_BASE=1bfc01e    # FileCoreLibrary: upstream v6.4-lint (v6.5.3)
+MEDIALIB_BASE=34e31994   # MediaLib: upstream v6.4-lint (v6.5.5)
+VIDEO_BASE=e394eda8      # Video: upstream v6.4-lint (v6.5.5)
+FILECORE_BASE=93e560b    # FileCoreLibrary: upstream v6.4-lint (v6.5.5)
 AVOS_BASE=8e3172b        # native/avos
 
 # export_patch <repository> <base> <patch file> <pathspec>...
