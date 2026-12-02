@@ -3,7 +3,7 @@
 В этой папке хранятся минимальные доработки Nova в виде патчей, чтобы быстро переносить их на новые версии.
 Каждый патч — это разница между upstream-ревизией (см. `export_patches.sh`) и рабочим деревом соответствующего репозитория.
 
-Полный прежний набор доработок под v6.6.9 (остальные правки `native/avos` и `FileCoreLibrary`, `PauseScreensaver`, `VideoQualityBadge`, `ExternalBookmarks`, `StreamTitleResolver`, `next_previous_keys_action`, полный русский перевод) сохранён локально в `.git/sync-20261202/full-6.6.9-patches/` на случай, если какие-то функции понадобится вернуть.
+Полный прежний набор доработок под v6.6.9 (остальные правки `native/avos` и `FileCoreLibrary`, `PauseScreensaver`, `VideoQualityBadge`, `ExternalBookmarks`, `StreamTitleResolver`, `next_previous_keys_action`) сохранён локально в `.git/sync-20261202/full-6.6.9-patches/` на случай, если какие-то функции понадобится вернуть.
 
 ## Список патчей
 
@@ -31,6 +31,7 @@
 - **Точная перемотка шагом и накопление быстрых нажатий** (`PlayerController.java`, `VideoPreferencesCommon.java`, `res/layout*/player_controller_inside.xml`, `res/values/arrays.xml`, `res/values/strings.xml`, `res/values-ru/strings.xml`, `res/xml/preferences_video.xml`)
   - Настраиваемый шаг перемотки `seek_step` (2–60 с, по умолчанию 10 с) для кнопок влево/вправо и двойного тапа (`onSeek`). Шаги копятся от цели `mNextSeek`, а не от позиции, возвращаемой плеером во время сика; порог удержания `SEEK_LONG_INIT_DELAY` увеличен до 400 мс.
   - Настраиваемая задержка перемотки `seek_delay` («Выкл.» / 300 / 500 / 750 / 1000 мс, по умолчанию 300 мс): быстрые нажатия накапливаются через `MSG_SEEK_COMMIT` в один сик, а суммарный сдвиг (`+1:00` / `−0:45`) показывается в `osd_seek_offset` над панелью перемотки.
+- **Русская локализация** (`res/values-ru/strings.xml`, `res/values/strings.xml`, `res/xml/preferences_more_leanback.xml`): переведены все видимые пользователю строки и настройки (включая бэкап/восстановление медиатеки, встроенный обновлятор, алгоритмы скорости звука, IntroDB, расширенные настройки ТВ-интерфейса, Trakt, OpenSubtitles, масштаб/растяжение, время окончания, Watch Next, задержку звука, сетевые папки).
 - **Сборка и тесты под Windows / JDK 17+**: `build.gradle` (подпись release debug-ключом при отсутствии `keystore.properties`, `--add-opens` для Robolectric), `gradlew.bat`, тест `M3uParserTest`.
 
 ### 3. `03_root_core_mk.patch` (корень проекта)
