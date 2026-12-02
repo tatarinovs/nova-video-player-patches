@@ -28,8 +28,7 @@ apply_patch() {
 apply_patch MediaLib        patches/01_medialib.patch
 apply_patch Video           patches/02_video.patch
 apply_patch .               patches/03_root_core_mk.patch
-apply_patch FileCoreLibrary patches/04_filecorelibrary.patch
-apply_patch native/avos     patches/05_native_avos.patch
+apply_patch native/avos     patches/04_native_avos.patch
 
 if [ "$failed" -ne 0 ]; then
     exit 1

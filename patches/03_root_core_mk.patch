@@ -1,5 +1,5 @@
 diff --git a/core.mk b/core.mk
-index 0c1fe22..e3f0eb8 100644
+index f0967d3..8e87cbb 100644
 --- a/core.mk
 +++ b/core.mk
 @@ -10,7 +10,12 @@ phony_rules := all full extractdb install logs clearlogs screenshot layout dumpl
@@ -53,7 +53,7 @@ index 0c1fe22..e3f0eb8 100644
  $(info android_cmake is $(android_cmake))
  
  # NDK prebuilt and LLVM toolchain paths
-@@ -188,24 +204,24 @@ endif
+@@ -215,24 +231,24 @@ endif
  $(1)/obj/clean: $(NATIVE_CLEAN_DEPS_$(1))
  	@if [ -d "$(1)/obj" ]; then \
  		echo "mk changed; force clean"; \
@@ -82,16 +82,17 @@ index 0c1fe22..e3f0eb8 100644
  		rm -rf $(1)/obj; \
  		rm -rf $(1)/libs/*/*; \
  	fi;
-@@ -374,7 +390,7 @@ define cp_ffmpeg_libs
+@@ -401,8 +417,7 @@ define cp_ffmpeg_libs
  endef
  
  define make_avos
 -	MAKE_JOBS=$(MAKE_JOBS) BUILD=$(BUILD) $(ndk_debug) NDK_APP_ABI="$(NDK_APP_ABI)" LIBAV_CONFIG=$(2) make native_build_native/avos
+-
 +	$(MAKE) MAKE_JOBS=$(MAKE_JOBS) BUILD=$(BUILD) $(ndk_debug) NDK_APP_ABI="$(NDK_APP_ABI)" LIBAV_CONFIG=$(2) native_build_native/avos
- 
  	@if [ "$(NDK_CPU_ARM_NEON)" = "1" ];then \
  		mkdir -p $(1)/libs/armeabi-v7a; \
-@@ -438,7 +454,7 @@ native_avos_base: $(FFMPEG_PREBUILT_DIR)/dist-full-arm64-v8a/lib/libavcodec.so
+ 		cp -r $(AVOS_DIR)/libs/armeabi-v7a/*so $(1)/libs/armeabi-v7a; \
+@@ -490,7 +505,7 @@ native_avos_base: $(FFMPEG_PREBUILT_DIR)/dist-full-arm64-v8a/lib/libavcodec.so
  	$(call cp_ffmpeg_libs,MediaLib,base)
  	$(call make_avos,MediaLib,base)
  
@@ -100,7 +101,29 @@ index 0c1fe22..e3f0eb8 100644
  	$(call cp_ffmpeg_libs,MediaLib,full)
  	$(call make_avos,MediaLib,full)
  
-@@ -462,7 +478,7 @@ native_build_native/torrentd: native_build_native/boost native_build_native/libt
+@@ -541,13 +556,21 @@ native_build_native/libass-android-builder: native_build_native/libfreetype-andr
+ 
+ # Only AVOS versions integrating libass need the subtitle dependencies.
+ ifneq ($(wildcard $(AVOS_DIR)/jni/libass_prebuilt.mk),)
++# Use the distributed archives on Windows as well as Linux. Only enter the
++# source-build scripts when a required ABI has no prebuilt library.
++AVOS_SUBTITLE_PREBUILTS := $(foreach abi,$(NDK_APP_ABI),$(LIBASS_PREBUILT_DIR)/lib/$(abi)/libass.a $(FREETYPE_PREBUILT_DIR)/lib/$(abi)/libfreetype.a $(FRIBIDI_PREBUILT_DIR)/lib/$(abi)/libfribidi.a $(HARFBUZZ_PREBUILT_DIR)/lib/$(abi)/libharfbuzz.a $(FONTCONFIG_PREBUILT_DIR)/lib/$(abi)/libfontconfig.a $(LIBUNIBREAK_PREBUILT_DIR)/lib/$(abi)/libunibreak.a $(LIBXML2_PREBUILT_DIR)/lib/$(abi)/libxml2.a $(LIBPNG_PREBUILT_DIR)/lib/$(abi)/libpng.a $(ZLIB_PREBUILT_DIR)/lib/$(abi)/libz.a)
++ifneq ($(words $(AVOS_SUBTITLE_PREBUILTS)),$(words $(wildcard $(AVOS_SUBTITLE_PREBUILTS))))
+ native_build_native/avos: native_build_native/libass-android-builder
+ endif
++endif
+ 
+ # Only AVOS versions integrating libdovi need it.
+ ifneq ($(wildcard $(AVOS_DIR)/jni/libdovi_prebuilt.mk),)
++AVOS_DOVI_PREBUILTS := $(foreach abi,$(NDK_APP_ABI),$(LIBDOVI_PREBUILT_DIR)/lib/$(abi)/libdovi.a) $(LIBDOVI_PREBUILT_DIR)/include/libdovi/rpu_parser.h
++ifneq ($(words $(AVOS_DOVI_PREBUILTS)),$(words $(wildcard $(AVOS_DOVI_PREBUILTS))))
+ native_build_native/avos: native_build_native/libdovi-android-builder
+ endif
++endif
+ 
+ ifeq ($(AVOS_USES_LIBYUV),1)
+ native_build_native/avos: native_build_native/libyuv
+@@ -558,7 +581,7 @@ native_build_native/torrentd: native_build_native/boost native_build_native/libt
  		echo "torrentd already built, skipping"; \
  	else \
  		mkdir -p $(TORRENTD_PREBUILT_DIR)/libs; \

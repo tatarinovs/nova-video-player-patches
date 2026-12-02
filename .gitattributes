@@ -1,0 +1,6 @@
+# Patches must reach `git apply` byte for byte: no CRLF conversion on Windows checkouts
+# (core.autocrlf=true would otherwise break them).
+patches/*.patch -text
+
+# Shell scripts run in Git Bash / Linux
+*.sh text eol=lf

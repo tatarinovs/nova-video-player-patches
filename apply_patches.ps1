@@ -33,8 +33,7 @@ function Apply-Patch([string]$Repo, [string]$Patch) {
 Apply-Patch "MediaLib"        "patches/01_medialib.patch"
 Apply-Patch "Video"           "patches/02_video.patch"
 Apply-Patch "."               "patches/03_root_core_mk.patch"
-Apply-Patch "FileCoreLibrary" "patches/04_filecorelibrary.patch"
-Apply-Patch "native/avos"     "patches/05_native_avos.patch"
+Apply-Patch "native/avos"     "patches/04_native_avos.patch"
 
 if ($failed) { exit 1 }
 Write-Host "All custom patches applied successfully!" -ForegroundColor Green

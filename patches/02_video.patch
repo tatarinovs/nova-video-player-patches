@@ -1,8 +1,8 @@
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
-index ba89ce31..f3f30ea7 100644
+index 37c3d2f1..3bdd8522 100644
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
-@@ -348,6 +348,13 @@
+@@ -356,6 +356,13 @@
                  <data android:mimeType="video/*" />
                  <data android:mimeType="application/*" />
                  <data android:mimeType="application/x-bittorrent" />
@@ -16,7 +16,7 @@ index ba89ce31..f3f30ea7 100644
                  <data android:pathPattern=".*\\.3g2" />
                  <data android:pathPattern=".*\\..*\\.3g2" />
                  <data android:pathPattern=".*\\..*\\..*\\.3g2" />
-@@ -677,6 +684,13 @@
+@@ -685,6 +692,13 @@
                  <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.m3u" />
                  <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.m3u" />
                  <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.m3u" />
@@ -30,7 +30,7 @@ index ba89ce31..f3f30ea7 100644
                  <data android:pathPattern=".*\\.M3U" />
                  <data android:pathPattern=".*\\..*\\.M3U" />
                  <data android:pathPattern=".*\\..*\\..*\\.M3U" />
-@@ -684,6 +698,14 @@
+@@ -692,6 +706,14 @@
                  <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.M3U" />
                  <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.M3U" />
                  <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.M3U" />
@@ -45,7 +45,7 @@ index ba89ce31..f3f30ea7 100644
              </intent-filter>
              <!--
              Need to repeat it all over again for the applications not declaring any mimeType
-@@ -1021,6 +1043,7 @@
+@@ -1029,6 +1051,7 @@
                  <data android:pathPattern=".*\\.F4V" />
                  <data android:pathPattern=".*\\.FLV" />
                  <data android:pathPattern=".*\\.M3U" />
@@ -53,7 +53,7 @@ index ba89ce31..f3f30ea7 100644
                  <data android:pathPattern=".*\\.M4V" />
                  <data android:pathPattern=".*\\.MKV" />
                  <data android:pathPattern=".*\\.MOV" />
-@@ -1041,6 +1064,7 @@
+@@ -1049,6 +1072,7 @@
                  <data android:pathPattern=".*\\.f4v" />
                  <data android:pathPattern=".*\\.flv" />
                  <data android:pathPattern=".*\\.m3u" />
@@ -61,7 +61,7 @@ index ba89ce31..f3f30ea7 100644
                  <data android:pathPattern=".*\\.m4v" />
                  <data android:pathPattern=".*\\.mkv" />
                  <data android:pathPattern=".*\\.mov" />
-@@ -1057,6 +1081,64 @@
+@@ -1065,6 +1089,64 @@
                  <data android:pathPattern=".*\\.vob" />
                  <data android:pathPattern=".*\\.webm" />
                  <data android:pathPattern=".*\\.wtv" />
@@ -127,10 +127,10 @@ index ba89ce31..f3f30ea7 100644
              <intent-filter>
                  <action android:name="archos.intent.action.RESUME_VIDEOPLAYER" />
 diff --git a/build.gradle b/build.gradle
-index 0220a2c2..10cb5f7f 100644
+index c5884610..a2e262ab 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -142,6 +142,10 @@ android {
+@@ -137,6 +137,10 @@ android {
          resValues = true
      }
      compileSdk = 37
@@ -141,7 +141,7 @@ index 0220a2c2..10cb5f7f 100644
      sourceSets {
          main {
              manifest.srcFile 'AndroidManifest.xml'
-@@ -190,7 +194,11 @@ android {
+@@ -174,7 +178,11 @@ android {
          println("defaultConfig archivesBaseName : " + archivesNameValue)
          println("defaultConfig versionName : " + versionName)
          println("defaultConfig versionCode : " + versionCode)
@@ -154,7 +154,7 @@ index 0220a2c2..10cb5f7f 100644
          if (project.hasProperty("sponsor")) {
              buildConfigField "boolean", "ENABLE_SPONSOR", "true"
          } else {
-@@ -327,6 +335,16 @@ android {
+@@ -311,6 +319,16 @@ android {
              includeAndroidResources = true
          }
          unitTests.all {
@@ -357,53 +357,14 @@ index 05f3b2c1..c075f18e 100644
 +        android:paddingTop="6sp"
 +        android:paddingBottom="6sp"/>
  </com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
-diff --git a/res/layout/player.xml b/res/layout/player.xml
-index 9e8d5020..ba3abd0f 100644
---- a/res/layout/player.xml
-+++ b/res/layout/player.xml
-@@ -87,4 +87,32 @@
-         android:layout_alignParentBottom="true"
-         android:focusable="true"
-         android:visibility="visible"/>
-+
-+    <!-- Screensaver overlay for pause dimming and floating clock -->
-+    <FrameLayout
-+        android:id="@+id/screensaver_overlay"
-+        android:layout_width="match_parent"
-+        android:layout_height="match_parent"
-+        android:background="#E6000000"
-+        android:visibility="gone"
-+        android:clickable="true"
-+        android:focusable="false">
-+
-+        <LinearLayout
-+            android:id="@+id/screensaver_clock_container"
-+            android:layout_width="wrap_content"
-+            android:layout_height="wrap_content"
-+            android:layout_gravity="center"
-+            android:orientation="vertical"
-+            android:gravity="center_horizontal">
-+
-+            <TextClock
-+                android:id="@+id/screensaver_clock"
-+                android:layout_width="wrap_content"
-+                android:layout_height="wrap_content"
-+                android:textSize="56sp"
-+                android:textColor="#B3FFFFFF"
-+                android:fontFamily="sans-serif-light" />
-+        </LinearLayout>
-+    </FrameLayout>
- </RelativeLayout>
 diff --git a/res/layout/player_controller_inside.xml b/res/layout/player_controller_inside.xml
-index 8e7c9ef5..5b3511e3 100644
+index 8e7c9ef5..ab66c8dc 100644
 --- a/res/layout/player_controller_inside.xml
 +++ b/res/layout/player_controller_inside.xml
 @@ -244,4 +244,25 @@
          android:elevation="10dp"
          android:contentDescription="@null" />
  
--</com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
-\ No newline at end of file
 +
 +    <!-- Accumulated step seek offset ("+1:00"), centered above the seek bar for both directions -->
 +    <TextView android:id="@+id/osd_seek_offset"
@@ -425,34 +386,16 @@ index 8e7c9ef5..5b3511e3 100644
 +        android:paddingEnd="12dp"
 +        android:paddingTop="6sp"
 +        android:paddingBottom="6sp"/>
-+</com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
+ </com.archos.mediacenter.video.player.PlayerControlsRelativeLayout>
+\ No newline at end of file
 diff --git a/res/values-ru/strings.xml b/res/values-ru/strings.xml
-index 2f752ef3..06ee9a4e 100644
+index 2d84e39c..752f2b1d 100644
 --- a/res/values-ru/strings.xml
 +++ b/res/values-ru/strings.xml
-@@ -467,12 +467,12 @@
-     <string name="preferences_stream_max_iframe_size_summary">Максимальный размер сжатого i-кадра в Мб</string>
-     <string name="preferences_force_passthrough">Принудительная сквозная передача звука</string>
-     <string name="preferences_force_passthrough_summary">Если включена, переопределяет настройки AV ресивера для текущего аудиокодека</string>
--    <string name="preferences_audio_speed_mode_title">Скорость аудио</string>
--    <string name="preferences_audio_speed_mode_summary">Выбор фильтра скорости звука, используемого для изменения скорости воспроизведения. ⚠️ Экспериментально, может привести к разрывам и искажениям в видео и аудио</string>
-+    <string name="preferences_audio_speed_mode_title">Алгоритм скорости звука</string>
-+    <string name="preferences_audio_speed_mode_summary">Выбор аудиофильтра для изменения скорости воспроизведения. ⚠ Экспериментальная функция: возможны рывки видео или искажения звука</string>
-     <string name="audio_speed_mode_disabled">Отключено</string>
--    <string name="audio_speed_mode_audiotrack">Родной системы (AudioTrack)</string>
--    <string name="audio_speed_mode_atempo">Сбалансированный (Fmpeg atempo)</string>
--    <string name="audio_speed_mode_sonic">Голос и речь (Sonic)</string>
-+    <string name="audio_speed_mode_audiotrack">Системный (AudioTrack)</string>
-+    <string name="audio_speed_mode_atempo">Сбалансированный (FFmpeg atempo)</string>
-+    <string name="audio_speed_mode_sonic">Для речи и голоса (Sonic)</string>
-     <string name="preferences_enable_dynamic_audio_delay_title">Динамическая оценка задержки звука/видео</string>
-     <string name="preferences_enable_dynamic_audio_delay_summary">Использовать динамическую оценку задержки для лучшей синхронизации звука и видео, особенно с гарнитурой Bluetooth. Отключите, если возникают проблемы с синхронизацией.</string>
-     <string name="preferences_enable_spatialization_title">Платформенный преобразователь</string>
-@@ -871,9 +871,204 @@
-     <string name="enable_sponsor_summary">Перейти по ссылке для пожертвований: важна любая помощь проекту.</string>
-     <string name="upgrade_info">Информация об обновлении</string>
-     <string name="v5_v6_upgrade_info">ВНИМАНИЕ: Это обновление Nova потребует пересканировать всю библиотеку мультимедиа. Чтобы избежать проблем, настоятельно рекомендуется полностью переустановить программу. Пожалуйста, ознакомьтесь с FAQ для подробностей.</string>
--    <string name="ui_choice_title">Кажется, вы используете Nova Video Player на телевизоре.\nЕсли это так, мы рекомендуем использовать наш новый ТВ-интерфейс</string>
+@@ -966,6 +966,21 @@
+     <string name="s_commentary">комментарий</string>
+     <string name="s_lyrics">текст песни</string>
+     <string name="s_karaoke">караоке</string>
 +    <string name="preferences_seek_step_title">Шаг перемотки</string>
 +    <string name="preferences_seek_step_summary">Интервал перемотки кнопками влево/вправо</string>
 +    <string name="seek_step_2s">2 секунды</string>
@@ -468,199 +411,14 @@ index 2f752ef3..06ee9a4e 100644
 +    <string name="seek_delay_500ms">500 мс</string>
 +    <string name="seek_delay_750ms">750 мс</string>
 +    <string name="seek_delay_1000ms">1 секунда</string>
-+    <string name="next_previous_keys_action_title">Кнопки «следующее / предыдущее»</string>
-+    <string name="next_previous_keys_action_switch_video">Переключать видео и серии</string>
-+    <string name="next_previous_keys_action_audio_speed">Менять скорость воспроизведения</string>
-+
-+    <string name="screensaver_pause_timeout_title">Затемнение экрана на паузе</string>
-+    <string name="screensaver_pause_timeout_summary">Приглушать экран и показывать плавающие часы при бездействии на паузе</string>
-+    <string name="screensaver_timeout_disabled">Выключено</string>
-+    <string name="screensaver_timeout_1min">1 минута</string>
-+    <string name="screensaver_timeout_5min">5 минут</string>
-+    <string name="screensaver_timeout_10min">10 минут</string>
-+    <string name="screensaver_timeout_15min">15 минут</string>
-+    <string name="screensaver_timeout_30min">30 минут</string>
-+
-+    <!-- Интерфейс ТВ и медиатека -->
-+    <string name="non_scraped_videos_format">Нераспознанные видео  -  %d</string>
-+    <string name="always_leanback_on_tv">Всегда запускать ТВ-интерфейс</string>
-+    <string name="always_leanback_on_tv_summary">Всегда запускать приложение в интерфейсе Android TV. Отключите, если предпочитаете классический интерфейс на ТВ.</string>
-+    <string name="ui_choice_title">Похоже, вы используете Nova Video Player на телевизоре.\nВ этом случае мы рекомендуем использовать оптимизированный ТВ-интерфейс</string>
+     <string name="ui_choice_title">Кажется, вы используете Nova Video Player на телевизоре.\nЕсли это так, мы рекомендуем использовать наш новый ТВ-интерфейс</string>
      <string name="ui_choice_tv">ТВ-интерфейс</string>
--    <string name="ui_choice_tablet">Планшетный интерфейс</string>
--    <string name="ui_choice_help">Вы можете изменить свой выбор в настройках приложения позже</string>
-+    <string name="ui_choice_tablet">Классический интерфейс</string>
-+    <string name="ui_choice_help">Вы сможете изменить этот выбор позже в настройках приложения</string>
-     <string name="workgroup">Рабочая группа</string>
-+
-+    <!-- Дополнительные настройки ТВ-интерфейса -->
-+    <string name="preferences_more_leanback_title">Дополнительные настройки ТВ-интерфейса</string>
-+    <string name="preferences_make_time_negative_title">Отрицательное оставшееся время в плеере</string>
-+    <string name="preferences_hide_trailer_row_title">Скрыть строку трейлеров у фильмов</string>
-+    <string name="preferences_show_by_rating_title">Показывать фильмы и сериалы по рейтингу</string>
-+
-+    <!-- Настройки аудиодекодера и дорожек -->
-+    <string name="prefer_original_audio_track_title">Предпочитать оригинальную дорожку</string>
-+    <string name="prefer_original_audio_track_summary">Использовать звуковую дорожку на языке оригинала фильма или сериала, если доступно</string>
-+    <string name="audio_decoder_prefer_ffmpeg">Предпочитать FFmpeg (по умолчанию)</string>
-+    <string name="audio_decoder_prefer_mediacodec">Предпочитать MediaCodec (экспериментально)</string>
-+
-+    <!-- Настройки субтитров -->
-+    <string name="subtitle_background_text">Фон субтитров</string>
-+    <string name="subtitle_bg_opacity_text">Прозрачность фона</string>
-+    <string name="subtitles_hide_default_summary">Скрывать обычные субтитры по умолчанию; подходящие форсированные субтитры будут показываться</string>
-+
-+    <!-- Сортировка названий -->
-+    <string name="preferences_sort_ignore_articles_title">Игнорировать начальные артикли при сортировке</string>
-+    <string name="preferences_sort_ignore_articles_summary">Игнорировать начальные артикли (\"The\", \"A\", \"Le\", \"Das\" и др.) при сортировке по алфавиту</string>
-+    <string name="recreate_sort_titles_title">Пересоздать названия для сортировки</string>
-+    <string name="recreate_sort_titles_summary">Пересчитать названия для сортировки фильмов, сериалов и коллекций</string>
-+    <string name="recreate_sort_titles_in_progress">Выполняется пересоздание названий для сортировки…</string>
-+    <string name="recreate_sort_titles_done">Названия для сортировки пересозданы</string>
-+
-+    <!-- Пропуск заставок и титров (IntroDB) -->
-+    <string name="pref_introdb_autoskip_title">Пропуск заставок и титров</string>
-+    <string name="introdb_autoskip">Автопропуск</string>
-+    <string name="introdb_segment_intro">Заставка</string>
-+    <string name="introdb_segment_recap">Ранее в серии</string>
-+    <string name="introdb_segment_outro">Концовка</string>
-+    <string name="introdb_segment_credits">Титры</string>
-+    <string name="introdb_segment_preview">В следующей серии</string>
-+    <string name="introdb_segment_end">конец</string>
-+
-+    <!-- Статусы OpenSubtitles -->
-+    <string name="opensubtitles_summary_anonymous">Анонимный доступ</string>
-+    <string name="opensubtitles_summary_user_account">Учётная запись</string>
-+    <string name="opensubtitles_summary_not_checked">Ещё не проверено</string>
-+    <string name="opensubtitles_summary_credentials_verified">Учётные данные подтверждены</string>
-+    <string name="opensubtitles_summary_login_failed">Ошибка входа</string>
-+    <string name="opensubtitles_summary_service_unavailable">Сервис недоступен</string>
-+    <string name="opensubtitles_summary_quota_exhausted">Лимит запросов исчерпан</string>
-+    <string name="opensubtitles_summary_status">%1$s · %2$s</string>
-+
-+    <!-- Trakt: авторизация и синхронизация -->
-+    <string name="connect_trakt">Подключить Trakt</string>
-+    <string name="trakt_device_auth_step1">1. На телефоне или компьютере перейдите по адресу:</string>
-+    <string name="trakt_device_auth_step2">2. Введите этот код:</string>
-+    <string name="trakt_device_auth_waiting">Ожидание авторизации…</string>
-+    <string name="trakt_device_auth_success">Подключение выполнено успешно!</string>
-+    <string name="trakt_device_auth_error">Ошибка авторизации. Пожалуйста, попробуйте снова.</string>
-+    <string name="trakt_device_auth_invalid_code">Не удалось получить код устройства от Trakt. Пожалуйста, попробуйте снова.</string>
-+    <string name="trakt_device_auth_timeout">Срок действия кода истёк. Пожалуйста, попробуйте снова.</string>
-+    <string name="trakt_account_locked">Учётная запись Trakt заблокирована. Разблокируйте на trakt.tv или попробуйте позже.</string>
-+    <string name="trakt_social_signin_unsupported">Вход через Google/Facebook/Apple здесь не поддерживается. Пожалуйста, используйте имя пользователя и пароль Trakt.</string>
-+    <string name="trakt_sync_status_never">Ещё не синхронизировалось</string>
-+    <string name="trakt_sync_status_ok">Синхронизировано: %1$s назад</string>
-+    <string name="trakt_sync_status_ok_skipped">Синхронизировано: %1$s назад · %2$d видео ожидает (длительность неизвестна)</string>
-+    <string name="trakt_sync_status_ok_meta_skipped">Синхронизировано: %1$s назад · пропущено скробблов: %2$d (нет метаданных)</string>
-+    <string name="trakt_sync_status_ok_both_skipped">Синхронизировано: %1$s назад · ожидает: %2$d (длительность неизвестна), пропущено: %3$d (нет метаданных)</string>
-+    <string name="trakt_sync_status_error_network">Ошибка последней синхронизации: ошибка сети</string>
-+    <string name="trakt_sync_status_error_auth">Ошибка авторизации — пожалуйста, выполните вход снова</string>
-+    <string name="trakt_sync_status_error_locked">Учётная запись заблокирована — разблокируйте на trakt.tv</string>
-+    <string name="trakt_signin_summary_logged_sync">Выполнен вход · %1$s</string>
-+
-+    <!-- Резервное копирование и восстановление медиатеки -->
-+    <string name="media_library_export_title">Резервное копирование медиатеки</string>
-+    <string name="media_library_export_summary">Экспорт базы media.db, учётных данных (SMB/FTP/SFTP), закладок и кэшированных постеров в zip-архив</string>
-+    <string name="media_library_import_title">Восстановление медиатеки</string>
-+    <string name="media_library_import_summary">Импорт базы media.db, учётных данных, закладок и кэшированных постеров из ранее созданного zip-архива</string>
-+    <string name="media_library_export_in_progress">Экспорт медиатеки, учётных данных и закладок…</string>
-+    <string name="media_library_import_in_progress">Импорт медиатеки, учётных данных и закладок…</string>
-+    <string name="media_library_export_success">Медиатека, учётные данные и закладки успешно экспортированы в:\n%s</string>
-+    <string name="media_library_import_success">Медиатека, учётные данные и закладки успешно импортированы. Перезапуск приложения…</string>
-+    <string name="media_library_import_error">Ошибка импорта медиатеки</string>
-+    <string name="media_library_export_error">Ошибка экспорта медиатеки</string>
-+    <string name="media_library_export_dir_not_found">Папка для экспорта не найдена</string>
-+    <string name="media_library_no_backup_found">Файл резервной копии не найден. Сначала выполните экспорт.</string>
-+    <string name="media_library_backup_info">Найден файл резервной копии: backup.zip\nРазмер: %d МБ\n\n⚠️ Содержит: метаданные, учётные данные, закладки, изображения\n\nПродолжить импорт?</string>
-+    <string name="media_library_import_dialog_title">Восстановление медиатеки</string>
-+    <string name="media_library_import_confirm_title">⚠️ ПОДТВЕРДИТЕ ПОЛНУЮ ЗАМЕНУ</string>
-+    <string name="media_library_import_warning">⚠️ ВНИМАНИЕ: ПОЛНАЯ ЗАМЕНА ⚠️\n\nЭто действие ПОЛНОСТЬЮ УДАЛИТ текущую медиатеку и заменит её данными из резервной копии.\n\nВСЕ текущие данные будут БЕЗВОЗВРАТНО УТЕРЯНЫ:\n• Все метаданные фильмов и сериалов\n• Все кэшированные постеры и фоны\n• Весь прогресс и история просмотров\n• Все учётные данные сети (SMB/FTP/SFTP/WebDAV)\n• Все сетевые закладки\n• Все ручные правки и настройки\n\nЭто действие НЕЛЬЗЯ отменить!\n\nПриложение автоматически перезапустится после импорта.\n\nВы абсолютно уверены, что хотите продолжить?</string>
-+    <string name="media_library_import_button_confirm">ДА, УДАЛИТЬ И ЗАМЕНИТЬ</string>
-+
-+    <!-- Возможности экрана, звука и внешний плеер -->
-+    <string name="not_available_during_media_scanning">Недоступно во время сканирования медиафайлов.</string>
-+    <string name="hdr_capability">Поддерживаемые экраном форматы HDR:</string>
-+    <string name="hdmi_audio_capabilities">Возможности аудиоресивера HDMI:</string>
-+    <string name="spdif_audio_capabilities">Возможности аудиовыхода S/PDIF:</string>
-+    <string name="max_audio_channels">Максимум аудиоканалов:</string>
-+    <string name="supported_refresh_rates">Поддерживаемая частота обновления экрана:</string>
-+    <string name="external_player_service_title">Воспроизведение во внешнем плеере</string>
-+    <string name="external_player_service_description">Nova Video Player передаёт контент для внешнего плеера</string>
-+    <string name="stop">Остановить</string>
-+
-+    <!-- Дескрипторы дорожек звука и субтитров -->
-+    <string name="s_visual_impaired">для слабовидящих</string>
-+    <string name="s_audio_description">тифлокомментарии</string>
-+    <string name="s_descriptions">описания</string>
-+    <string name="s_forced">форсированные</string>
-+    <string name="s_original">оригинал</string>
-+    <string name="s_translated">перевод</string>
-+    <string name="s_dubbed">дубляж</string>
-+    <string name="s_commentary">комментарии</string>
-+    <string name="s_lyrics">текст песни</string>
-+    <string name="s_karaoke">караоке</string>
-+
-+    <!-- Оставшиеся строки интерфейса -->
-+    <string name="cant_play_video">Не удаётся воспроизвести это видео</string>
-+    <string name="empty_view_text_video">Видео не найдены</string>
-+    <string name="content_all_videos">Все видео</string>
-+    <string name="content_recently_added">Недавно добавленные</string>
-+    <string name="content_recently_played">Недавно просмотренные</string>
-+    <string name="content_title">Тип содержимого:</string>
-+    <string name="validate_configuration">ОК</string>
-+    <!-- sync with avos av.h: только первый пункт переводится -->
-+    <string-array name="subtitles_types">
-+        <item>Нет</item>
-+        <item>VOBSUB</item>
-+        <item>DVD</item>
-+        <item>DVBT</item>
-+        <item>TEXT</item>
-+        <item>XSUB</item>
-+        <item>SSA</item>
-+        <item>ASS</item>
-+        <item>EXT</item>
-+        <item>MOV TEXT</item>
-+        <item>PGS</item>
-+    </string-array>
-+    <string-array name="display_hdr">
-+        <item>Нет</item>
-+        <item>HDR10</item>
-+        <item>HDR HLG</item>
-+        <item>HDR10+</item>
-+        <item>Dolby Vision</item>
-+    </string-array>
-+    <string name="updater_check_title">Проверить обновления</string>
-+    <string name="updater_checking">Поиск последней версии…</string>
-+    <string name="updater_tile_update">Обновить Nova %1$s → %2$s</string>
-+    <string name="updater_tile_update_named">Обновить Nova до v%1$s (сборка %2$d)</string>
-+    <string name="updater_tile_update_code">Обновить Nova (сборка %1$d)</string>
-+    <string name="updater_tile_update_summary">Доступна новая версия. Нажмите, чтобы обновить.</string>
-+    <string name="updater_up_to_date_title">Обновлений нет</string>
-+    <string name="updater_up_to_date">Nova %1$s — последняя версия.</string>
-+    <string name="updater_available_title">Доступно обновление</string>
-+    <string name="updater_available_message">Доступна Nova %1$s (%2$s). Скачать и установить сейчас?</string>
-+    <string name="updater_download">Скачать</string>
-+    <string name="updater_downloading">Загрузка обновления…</string>
-+    <string name="updater_download_failed">Ошибка загрузки:</string>
-+    <string name="updater_permission_title">Разрешите установку приложений</string>
-+    <string name="updater_permission_message">Чтобы устанавливать приложения из Nova, Android нужно ваше разрешение. Откройте настройки, разрешите Nova установку неизвестных приложений и вернитесь сюда.</string>
-+    <string name="updater_permission_required">Требуется разрешение на установку приложений.</string>
-+    <string name="updater_permission_unavailable">На этом устройстве нет настроек установки приложений.</string>
-+    <string name="updater_install_title">Установка обновления</string>
-+    <string name="updater_install_message">Во время установки обновления Nova закроется. Продолжить?</string>
-+    <string name="updater_install">Установить</string>
-+    <string name="updater_install_success">Обновление установлено.</string>
-+    <string name="updater_install_failed">Ошибка установки:</string>
-+    <string name="updater_error_title">Не удалось проверить обновления</string>
-+    <string name="updater_error">Не удалось проверить наличие обновлений:</string>
-+    <string name="updater_no_asset">В последнем выпуске нет подходящего APK.</string>
- </resources>
+     <string name="ui_choice_tablet">Планшетный интерфейс</string>
 diff --git a/res/values/arrays.xml b/res/values/arrays.xml
-index e3f0e5f4..084a6ff1 100644
+index 5e87324a..d69f7e94 100644
 --- a/res/values/arrays.xml
 +++ b/res/values/arrays.xml
-@@ -271,4 +271,69 @@
+@@ -272,4 +272,40 @@
          <item>blue</item>
          <item>black</item>
      </string-array>
@@ -700,41 +458,12 @@ index e3f0e5f4..084a6ff1 100644
 +        <item>750</item>
 +        <item>1000</item>
 +    </string-array>
-+
-+    <string-array name="next_previous_keys_action_entries">
-+        <item>@string/next_previous_keys_action_switch_video</item>
-+        <item>@string/next_previous_keys_action_audio_speed</item>
-+    </string-array>
-+
-+    <!-- keep in sync with VideoPreferencesCommon.NEXT_PREVIOUS_KEYS_* -->
-+    <string-array name="next_previous_keys_action_entryvalues" translatable="false">
-+        <item>switch_video</item>
-+        <item>audio_speed</item>
-+    </string-array>
-+
-+    <string-array name="screensaver_pause_timeout_entries">
-+        <item>@string/screensaver_timeout_disabled</item>
-+        <item>@string/screensaver_timeout_1min</item>
-+        <item>@string/screensaver_timeout_5min</item>
-+        <item>@string/screensaver_timeout_10min</item>
-+        <item>@string/screensaver_timeout_15min</item>
-+        <item>@string/screensaver_timeout_30min</item>
-+    </string-array>
-+
-+    <string-array name="screensaver_pause_timeout_entryvalues" translatable="false">
-+        <item>0</item>
-+        <item>1</item>
-+        <item>5</item>
-+        <item>10</item>
-+        <item>15</item>
-+        <item>30</item>
-+    </string-array>
  </resources>
 diff --git a/res/values/strings.xml b/res/values/strings.xml
-index 951f74b3..1604068b 100644
+index a2ca9757..df478213 100644
 --- a/res/values/strings.xml
 +++ b/res/values/strings.xml
-@@ -1077,6 +1077,33 @@
+@@ -1074,6 +1074,21 @@
      <string name="s_commentary">commentary</string>
      <string name="s_lyrics">lyrics</string>
      <string name="s_karaoke">karaoke</string>
@@ -753,67 +482,16 @@ index 951f74b3..1604068b 100644
 +    <string name="seek_delay_500ms">500 ms</string>
 +    <string name="seek_delay_750ms">750 ms</string>
 +    <string name="seek_delay_1000ms">1 second</string>
-+    <string name="next_previous_keys_action_title">Next / previous keys</string>
-+    <string name="next_previous_keys_action_switch_video">Switch video or episode</string>
-+    <string name="next_previous_keys_action_audio_speed">Change playback speed</string>
-+
-+    <string name="screensaver_pause_timeout_title">Dim screen on pause</string>
-+    <string name="screensaver_pause_timeout_summary">Dim video and show floating clock after inactivity on pause</string>
-+    <string name="screensaver_timeout_disabled">Disabled</string>
-+    <string name="screensaver_timeout_1min">1 minute</string>
-+    <string name="screensaver_timeout_5min">5 minutes</string>
-+    <string name="screensaver_timeout_10min">10 minutes</string>
-+    <string name="screensaver_timeout_15min">15 minutes</string>
-+    <string name="screensaver_timeout_30min">30 minutes</string>
  
      <string name="ui_choice_title">It seems that you are using Nova Video Player on a TV.\nIf it is actually the case, we recommend using our new TV user interface</string>
      <string name="ui_choice_tv">TV interface</string>
-@@ -1084,4 +1111,9 @@
-     <string name="ui_choice_help">You can change your choice in the application settings later</string>
-     <string name="workgroup">Workgroup</string>
- 
-+    <string name="preferences_more_leanback_title">More TV User Interface</string>
-+    <string name="preferences_make_time_negative_title">Make remaining time negative in player</string>
-+    <string name="preferences_hide_trailer_row_title">Hide trailer row in movies</string>
-+    <string name="preferences_show_by_rating_title">Show movies/tv shows by rating</string>
- </resources>
-+
-diff --git a/res/xml/preferences_more_leanback.xml b/res/xml/preferences_more_leanback.xml
-index a3bace0a..59465676 100644
---- a/res/xml/preferences_more_leanback.xml
-+++ b/res/xml/preferences_more_leanback.xml
-@@ -1,19 +1,20 @@
- <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-     xmlns:app="http://schemas.android.com/apk/res-auto"
--    android:title="More TV User Interface">
-+    android:title="@string/preferences_more_leanback_title">
- 
-     <CheckBoxPreference
-             android:defaultValue="false"
-             android:key="make_time_negative"
--            android:title="Make remaining time negative in player"/>
-+            android:title="@string/preferences_make_time_negative_title"/>
- 
-     <CheckBoxPreference
-             android:defaultValue="false"
-             android:key="hide_trailer_row"
--            android:title="Hide trailer row in movies"/>
-+            android:title="@string/preferences_hide_trailer_row_title"/>
- 
-     <CheckBoxPreference
-             android:defaultValue="false"
-             android:key="show_by_rating"
--            android:title="Show movies/tv shows by rating"/>
-+            android:title="@string/preferences_show_by_rating_title"/>
- </PreferenceScreen>
-+
 diff --git a/res/xml/preferences_video.xml b/res/xml/preferences_video.xml
-index 6635c68d..0c99624a 100644
+index bae4cc87..5f34d80b 100644
 --- a/res/xml/preferences_video.xml
 +++ b/res/xml/preferences_video.xml
-@@ -99,6 +99,36 @@
-             android:summary="@string/preferences_audio_speed_mode_summary"
-             android:title="@string/player_pref_audio_speed_title"
+@@ -115,6 +115,26 @@
+             android:summary="@string/preferences_allow_3rd_party_player_summary"
+             android:title="@string/preferences_allow_3rd_party_player"
              app:iconSpaceReserved="false"/>
 +        <ListPreference
 +            android:defaultValue="10"
@@ -835,37 +513,9 @@ index 6635c68d..0c99624a 100644
 +            android:title="@string/preferences_seek_delay_title"
 +            app:useSimpleSummaryProvider="true"
 +            app:iconSpaceReserved="false"/>
-+        <ListPreference
-+            android:defaultValue="switch_video"
-+            android:dialogTitle="@string/next_previous_keys_action_title"
-+            android:entries="@array/next_previous_keys_action_entries"
-+            android:entryValues="@array/next_previous_keys_action_entryvalues"
-+            android:key="next_previous_keys_action"
-+            android:persistent="true"
-+            android:title="@string/next_previous_keys_action_title"
-+            app:useSimpleSummaryProvider="true"
-+            app:iconSpaceReserved="false"/>
-         <CheckBoxPreference
-             android:defaultValue="true"
-             android:key="enable_dynamic_audio_delay"
-@@ -290,6 +320,17 @@
-             android:title="@string/hide_controls_on_pause"
-             app:iconSpaceReserved="false"/>
+     </PreferenceScreen>
  
-+        <ListPreference
-+            android:defaultValue="10"
-+            android:dialogTitle="@string/screensaver_pause_timeout_title"
-+            android:entries="@array/screensaver_pause_timeout_entries"
-+            android:entryValues="@array/screensaver_pause_timeout_entryvalues"
-+            android:key="screensaver_pause_timeout"
-+            android:persistent="true"
-+            android:title="@string/screensaver_pause_timeout_title"
-+            app:useSimpleSummaryProvider="true"
-+            app:iconSpaceReserved="false"/>
-+
-         <ListPreference
-             android:defaultValue="blue"
-             android:dialogTitle="@string/theme_selection_title"
+     <PreferenceScreen
 diff --git a/src/main/java/com/archos/mediacenter/video/player/M3uParser.java b/src/main/java/com/archos/mediacenter/video/player/M3uParser.java
 new file mode 100644
 index 00000000..8b27ec61
@@ -1177,239 +827,11 @@ index 00000000..8b27ec61
 +        }
 +    }
 +}
-diff --git a/src/main/java/com/archos/mediacenter/video/player/PauseScreensaver.java b/src/main/java/com/archos/mediacenter/video/player/PauseScreensaver.java
-new file mode 100644
-index 00000000..15c79b36
---- /dev/null
-+++ b/src/main/java/com/archos/mediacenter/video/player/PauseScreensaver.java
-@@ -0,0 +1,200 @@
-+// Copyright 2026 Archos SA / Nova Video Player Project
-+//
-+// Licensed under the Apache License, Version 2.0 (the "License");
-+// you may not use this file except in compliance with the License.
-+// You may obtain a copy of the License at
-+//
-+//      http://www.apache.org/licenses/LICENSE-2.0
-+//
-+// Unless required by applicable law or agreed to in writing, software
-+// distributed under the License is distributed on an "AS IS" BASIS,
-+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+// See the License for the specific language governing permissions and
-+// limitations under the License.
-+
-+package com.archos.mediacenter.video.player;
-+
-+import android.animation.TimeAnimator;
-+import android.content.SharedPreferences;
-+import android.os.Handler;
-+import android.os.Looper;
-+import android.util.TypedValue;
-+import android.view.KeyEvent;
-+import android.view.View;
-+
-+import java.util.Random;
-+
-+/**
-+ * Dims the screen after a period of inactivity while the video is paused and shows a clock
-+ * which keeps moving across the screen, bouncing off its edges, to protect OLED panels from
-+ * burn-in. Any key or touch wakes it up.
-+ */
-+final class PauseScreensaver {
-+
-+    interface Host {
-+        boolean isVideoPaused();
-+
-+        /** Called when the screensaver appears, e.g. to hide the OSD. */
-+        void onScreensaverShown();
-+    }
-+
-+    static final String KEY_TIMEOUT_MINUTES = "screensaver_pause_timeout";
-+    private static final String DEFAULT_TIMEOUT_MINUTES = "10";
-+
-+    private static final long FADE_IN_MS = 800;
-+    private static final long FADE_OUT_MS = 300;
-+    private static final float SPEED_DP_PER_S = 75;
-+    private static final float MARGIN_DP = 24;
-+    // Frames after a stall (e.g. app resumed) must not teleport the clock
-+    private static final long MAX_FRAME_DELTA_MS = 100;
-+
-+    private final View mOverlay;
-+    private final View mClock;
-+    private final SharedPreferences mPreferences;
-+    private final Host mHost;
-+    private final Handler mHandler = new Handler(Looper.getMainLooper());
-+    private final Random mRandom = new Random();
-+    private final Runnable mShowRunnable = this::show;
-+    private final TimeAnimator mBounceAnimator = new TimeAnimator();
-+    private final float mMargin;
-+    private float mVelocityX; // px/s, relative to the centered position
-+    private float mVelocityY;
-+    private boolean mActive;
-+
-+    PauseScreensaver(View overlay, View clock, SharedPreferences preferences, Host host) {
-+        mOverlay = overlay;
-+        mClock = clock;
-+        mPreferences = preferences;
-+        mHost = host;
-+        mMargin = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, MARGIN_DP,
-+                overlay.getResources().getDisplayMetrics());
-+        mBounceAnimator.setTimeListener((animation, totalTime, deltaTime) -> moveClock(deltaTime));
-+    }
-+
-+    boolean isActive() {
-+        return mActive;
-+    }
-+
-+    /** (Re)arms the inactivity timer when the video is paused. */
-+    void restartTimer() {
-+        mHandler.removeCallbacks(mShowRunnable);
-+        long timeout = getTimeoutMillis();
-+        if (timeout > 0 && mHost.isVideoPaused()) {
-+            mHandler.postDelayed(mShowRunnable, timeout);
-+        }
-+    }
-+
-+    /** User interaction: leaves the screensaver and restarts the inactivity timer. */
-+    void onUserActivity() {
-+        hide(true);
-+        restartTimer();
-+    }
-+
-+    /** Playback resumed or the player went to background. */
-+    void stop() {
-+        mHandler.removeCallbacks(mShowRunnable);
-+        hide(false);
-+    }
-+
-+    /**
-+     * Keys which keep their function while the screensaver is shown (they also wake it up):
-+     * the volume must stay adjustable and "play" must not need a second press.
-+     */
-+    static boolean isPassThroughKey(int keyCode) {
-+        switch (keyCode) {
-+            case KeyEvent.KEYCODE_VOLUME_UP:
-+            case KeyEvent.KEYCODE_VOLUME_DOWN:
-+            case KeyEvent.KEYCODE_VOLUME_MUTE:
-+            case KeyEvent.KEYCODE_MEDIA_PLAY:
-+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-+            case KeyEvent.KEYCODE_HEADSETHOOK:
-+                return true;
-+            default:
-+                return false;
-+        }
-+    }
-+
-+    private long getTimeoutMillis() {
-+        try {
-+            return Integer.parseInt(mPreferences.getString(KEY_TIMEOUT_MINUTES, DEFAULT_TIMEOUT_MINUTES)) * 60_000L;
-+        } catch (NumberFormatException e) {
-+            return Integer.parseInt(DEFAULT_TIMEOUT_MINUTES) * 60_000L;
-+        }
-+    }
-+
-+    private void show() {
-+        if (mActive || !mHost.isVideoPaused()) return;
-+        mActive = true;
-+        mHost.onScreensaverShown();
-+        mClock.setTranslationX(0f);
-+        mClock.setTranslationY(0f);
-+        mOverlay.animate().cancel();
-+        mOverlay.setAlpha(0f);
-+        mOverlay.setVisibility(View.VISIBLE);
-+        mOverlay.animate().alpha(1f).setDuration(FADE_IN_MS).start();
-+        startBounce();
-+    }
-+
-+    private void startBounce() {
-+        float speed = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, SPEED_DP_PER_S,
-+                mOverlay.getResources().getDisplayMetrics());
-+        // Diagonal direction between 30° and 60° so that the clock sweeps the whole screen
-+        double angle = Math.toRadians(30 + mRandom.nextInt(31));
-+        mVelocityX = (mRandom.nextBoolean() ? 1f : -1f) * speed * (float) Math.cos(angle);
-+        mVelocityY = (mRandom.nextBoolean() ? 1f : -1f) * speed * (float) Math.sin(angle);
-+        mBounceAnimator.start();
-+    }
-+
-+    private void moveClock(long deltaMs) {
-+        if (!mActive) {
-+            mBounceAnimator.cancel();
-+            return;
-+        }
-+        // The clock is centered in the overlay: its translation ranges over [-range, +range]
-+        float rangeX = Math.max(0f, (mOverlay.getWidth() - mClock.getWidth()) / 2f - mMargin);
-+        float rangeY = Math.max(0f, (mOverlay.getHeight() - mClock.getHeight()) / 2f - mMargin);
-+        if (rangeX <= 0f || rangeY <= 0f) return; // not laid out yet
-+
-+        float dt = Math.min(deltaMs, MAX_FRAME_DELTA_MS) / 1000f;
-+        float x = mClock.getTranslationX() + mVelocityX * dt;
-+        float y = mClock.getTranslationY() + mVelocityY * dt;
-+
-+        // Reflect on the edges (mirroring the overshoot keeps the speed constant)
-+        if (x > rangeX) {
-+            x = 2 * rangeX - x;
-+            mVelocityX = -Math.abs(mVelocityX);
-+        } else if (x < -rangeX) {
-+            x = -2 * rangeX - x;
-+            mVelocityX = Math.abs(mVelocityX);
-+        }
-+        if (y > rangeY) {
-+            y = 2 * rangeY - y;
-+            mVelocityY = -Math.abs(mVelocityY);
-+        } else if (y < -rangeY) {
-+            y = -2 * rangeY - y;
-+            mVelocityY = Math.abs(mVelocityY);
-+        }
-+
-+        mClock.setTranslationX(Math.max(-rangeX, Math.min(rangeX, x)));
-+        mClock.setTranslationY(Math.max(-rangeY, Math.min(rangeY, y)));
-+    }
-+
-+    private void hide(boolean animated) {
-+        mBounceAnimator.cancel();
-+        if (!mActive) return;
-+        mActive = false;
-+        mOverlay.animate().cancel();
-+        if (animated) {
-+            mOverlay.animate()
-+                    .alpha(0f)
-+                    .setDuration(FADE_OUT_MS)
-+                    .withEndAction(() -> {
-+                        if (!mActive) mOverlay.setVisibility(View.GONE);
-+                    })
-+                    .start();
-+        } else {
-+            mOverlay.setAlpha(0f);
-+            mOverlay.setVisibility(View.GONE);
-+        }
-+    }
-+}
-diff --git a/src/main/java/com/archos/mediacenter/video/player/Player.java b/src/main/java/com/archos/mediacenter/video/player/Player.java
-index 0b561447..5fb97719 100644
---- a/src/main/java/com/archos/mediacenter/video/player/Player.java
-+++ b/src/main/java/com/archos/mediacenter/video/player/Player.java
-@@ -1293,6 +1293,9 @@ public class Player implements IPlayerControl,
-         mSurfaceController.setVideoSize(mVideoWidth, mVideoHeight, mVideoAspect);
-         if (mEffectRenderer != null)
-                 mEffectRenderer.setVideoSize(mVideoWidth, mVideoHeight, mVideoAspect);
-+        if (mPlayerListener != null && mVideoMetadata != null) {
-+            mPlayerListener.onVideoMetadataUpdated(mVideoMetadata);
-+        }
-     }
- 
-     public void onVideoAspectChanged(IMediaPlayer mp, double aspect) {
 diff --git a/src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java b/src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java
-index fee3c1e4..ac405bd3 100644
+index 11eb369a..5c6ff6c8 100644
 --- a/src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java
 +++ b/src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java
-@@ -109,6 +109,7 @@ import com.archos.filecorelibrary.FileUtils;
- import com.archos.mediacenter.utils.MediaUtils;
- import com.archos.mediacenter.utils.introdb.IntroSegments;
- import com.archos.mediacenter.utils.videodb.IndexHelper;
-+import com.archos.mediacenter.utils.videodb.StreamTitleResolver;
- import com.archos.mediacenter.utils.videodb.VideoDbInfo;
- import com.archos.mediacenter.video.CustomApplication;
- import com.archos.mediacenter.video.R;
-@@ -156,6 +157,7 @@ import java.beans.PropertyChangeListener;
+@@ -158,6 +158,7 @@ import java.beans.PropertyChangeListener;
  import java.io.File;
  import java.util.ArrayList;
  import java.util.HashMap;
@@ -1417,7 +839,7 @@ index fee3c1e4..ac405bd3 100644
  import java.util.Map;
  import java.util.Objects;
  import java.util.UUID;
-@@ -222,6 +224,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
+@@ -242,6 +243,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
      private static final String KEY_NETWORK_BOOKMARKS = "network_bookmarks";
      private static final String KEY_LOCK_ROTATION = "pref_lock_rotation";
      public static final String KEY_ADVANCED_VIDEO_ENABLED = "preferences_advanced_video_enabled";
@@ -1426,48 +848,7 @@ index fee3c1e4..ac405bd3 100644
  
      public static final String INDEXED_URI = "indexed_uri";
      public static final String KEY_TORRENT="torrent";
-@@ -295,6 +299,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-     // screen cutouts
-     public static int mCutoutLeft, mCutoutTop, mCutoutRight, mCutoutBottom;
-     private static boolean mFullScreenWithCutout = true;
-+    private VideoMetadata mVideoMetadata;
- 
-     private NetworkState networkState = null;
-     private PropertyChangeListener propertyChangeListener = null;
-@@ -425,6 +430,10 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-     private VideoDbInfo mVideoInfo;
-     private IndexHelper mIndexHelper = null;
- 
-+    private PauseScreensaver mPauseScreensaver;
-+    // Title derived from the source title and the URI of the current item (see setUri)
-+    private StreamTitleResolver.Result mStreamTitle;
-+
-     private boolean mNetworkStateListenerAdded = false;
-     private boolean mCling = false;
- 
-@@ -742,6 +751,21 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         setContentView(R.layout.player);
-         mRootView = findViewById(R.id.root);
-         mRootView.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-+        mPauseScreensaver = new PauseScreensaver(findViewById(R.id.screensaver_overlay),
-+                findViewById(R.id.screensaver_clock_container), mPreferences,
-+                new PauseScreensaver.Host() {
-+                    @Override
-+                    public boolean isVideoPaused() {
-+                        return mPlayer != null && mPlayer.isPaused();
-+                    }
-+
-+                    @Override
-+                    public void onScreensaverShown() {
-+                        if (mPlayerController != null && mPlayerController.isShowing()) {
-+                            mPlayerController.hide();
-+                        }
-+                    }
-+                });
- 
-         mRootView.setOnApplyWindowInsetsListener( new View.OnApplyWindowInsetsListener() {
-             @Override
-@@ -1029,11 +1053,202 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
+@@ -1093,11 +1096,195 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
                  Toast.LENGTH_SHORT).show();
          Intent intent = new Intent(this, PlayerService.class);
          bindService(intent, mPlayerServiceConnection, BIND_AUTO_CREATE);
@@ -1510,7 +891,6 @@ index fee3c1e4..ac405bd3 100644
 +        final Intent intent = getIntent();
 +        if (intent == null || intent.hasExtra(PlayerService.KEY_REMOTE_URLS)
 +                || intent.getBooleanExtra(EXTRA_IS_HLS_STREAM, false)) {
-+            // Already expanded: return from picture-in-picture or activity recreation
 +            readyToStartPlayback();
 +            return;
 +        }
@@ -1531,7 +911,6 @@ index fee3c1e4..ac405bd3 100644
 +                public void onSuccess(M3uParser.Result playlist) {
 +                    if (isFinishing() || isDestroyed()) return;
 +                    if (playlist.isHls || playlist.isEmpty()) {
-+                        // An HLS stream (or unusable list) is played as is by the player
 +                        intent.putExtra(EXTRA_IS_HLS_STREAM, true);
 +                    } else {
 +                        ArrayList<String> urls = new ArrayList<>(playlist.items.size());
@@ -1585,9 +964,6 @@ index fee3c1e4..ac405bd3 100644
 +     * fetches the torrent playlist in the background so that next/previous episodes work.
 +     */
 +    private void fetchTorrServePlaylistIfAvailable() {
-+        // mUri is not populated yet at this point in the lifecycle (it is only set once
-+        // PlayerService resolves the media and calls back setUri()), so the intent's own
-+        // data is used to detect and build the TorrServe playlist request.
 +        Intent intent = getIntent();
 +        Uri uri = intent != null ? intent.getData() : null;
 +        if (uri == null || !uri.isHierarchical()) return;
@@ -1600,10 +976,6 @@ index fee3c1e4..ac405bd3 100644
 +        String path = uri.getPath();
 +        if (TextUtils.isEmpty(path)) return;
 +
-+        // TorrServe serves the torrent's playlist at the same "/stream/<file>" path as the
-+        // video itself, with ".m3u" appended to the file name (confirmed against a live
-+        // TorrServe instance; "/playlist?link=..." used previously is not a real endpoint and
-+        // always answers HTTP 400).
 +        Uri playlistUri = uri.buildUpon()
 +                .path(path + ".m3u")
 +                .clearQuery()
@@ -1611,22 +983,18 @@ index fee3c1e4..ac405bd3 100644
 +                .appendQueryParameter("m3u", "")
 +                .build();
 +        final Uri currentUri = uri;
-+        // The torrent topic describes every file of the torrent: use it for all episodes so that
-+        // they keep the localized show name (episode numbers come from the file names).
 +        final String topicTitle = intent.getStringExtra("title");
 +
 +        M3uParser.parseAsync(this, playlistUri, new M3uParser.Callback() {
 +            @Override
 +            public void onSuccess(M3uParser.Result playlist) {
 +                if (isFinishing() || isDestroyed() || playlist.items.size() <= 1) return;
-+                // mUri may still be null (PlayerService has not resolved the media yet) or may
-+                // already match the intent's URI; either way playback has not moved on.
-+                if (mUri != null && !currentUri.equals(mUri)) return; // playback moved on meanwhile
++                if (mUri != null && !currentUri.equals(mUri)) return;
 +                ArrayList<String> urls = new ArrayList<>(playlist.items.size());
 +                ArrayList<String> titles = new ArrayList<>(playlist.items.size());
 +                for (M3uParser.PlaylistItem item : playlist.items) {
 +                    urls.add(item.url);
-+                    titles.add(!TextUtils.isEmpty(topicTitle) ? topicTitle : item.title);
++                    titles.add(!TextUtils.isEmpty(item.title) ? item.title : topicTitle);
 +                }
 +                int position = findTorrentItem(playlist.items, currentUri);
 +                Intent intent = getIntent();
@@ -1645,16 +1013,22 @@ index fee3c1e4..ac405bd3 100644
 +        });
 +    }
 +
++    private static String extractUrlFileName(Uri uri) {
++        if (uri == null) return null;
++        String last = uri.getLastPathSegment();
++        return TextUtils.isEmpty(last) ? null : last;
++    }
++
 +    /** Position of the streamed file in the torrent playlist: by file index, then name, then URL. */
 +    private static int findTorrentItem(List<M3uParser.PlaylistItem> items, Uri current) {
 +        String index = current.getQueryParameter("index");
-+        String fileName = StreamTitleResolver.extractFileName(current);
++        String fileName = extractUrlFileName(current);
 +        for (int i = 0; i < items.size(); i++) {
 +            Uri itemUri = items.get(i).getUri();
 +            if (index != null && index.equals(itemUri.getQueryParameter("index"))) return i;
 +        }
 +        for (int i = 0; i < items.size(); i++) {
-+            if (fileName != null && fileName.equalsIgnoreCase(StreamTitleResolver.extractFileName(items.get(i).getUri()))) return i;
++            if (fileName != null && fileName.equalsIgnoreCase(extractUrlFileName(items.get(i).getUri()))) return i;
 +        }
 +        for (int i = 0; i < items.size(); i++) {
 +            if (current.toString().equals(items.get(i).url)) return i;
@@ -1673,39 +1047,7 @@ index fee3c1e4..ac405bd3 100644
      }
  
      @SuppressWarnings("deprecation") // Bundle.get(key) is required for the untyped external header bundle.
-@@ -1161,6 +1376,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         }
- 
-         mWasInPictureInPicture = false;
-+        if (mPauseScreensaver != null) mPauseScreensaver.restartTimer();
-     }
- 
-     @SuppressWarnings("deprecation") // requestVisibleBehind: deprecated API 26, no replacement for Android TV
-@@ -1170,6 +1386,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         if (isFinishing() && !mLaunchFloatingPlayer && mPlayer != null) mPlayer.beginPlaybackExit();
-         super.onPause();
-         if (log.isDebugEnabled()) log.debug("onPause");
-+        if (mPauseScreensaver != null) mPauseScreensaver.stop();
- 
-         // Clock (for leanback devices only)
-         if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK) || isChromeOS(mContext)) {
-@@ -1217,6 +1434,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-     protected void onStop() {
-         super.onStop();
-         if (log.isDebugEnabled()) log.debug("onStop");
-+        if (mPauseScreensaver != null) mPauseScreensaver.stop();
- 
-         // Refresh the service-owned handoff position in case playback continued behind Home.
-         if (PlayerService.sPlayerService != null) {
-@@ -1265,6 +1483,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-     @Override
-     protected void onDestroy() {
-         if (log.isDebugEnabled()) log.debug("onDestroy");
-+        if (mPauseScreensaver != null) mPauseScreensaver.stop();
- 
-         // System-driven destruction after Home/screensaver is not an external-player exit.
-         // finish() normally sends first; this guarded fallback covers framework finish paths.
-@@ -1521,7 +1740,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
+@@ -1640,7 +1827,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
          if(mWasInPictureInPicture) {
              if (PlayerService.sPlayerService != null) {
                  PlayerService.sPlayerService.stopAndSaveVideoState();
@@ -1714,219 +1056,7 @@ index fee3c1e4..ac405bd3 100644
              }
          }
      }
-@@ -1551,9 +1770,33 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         return handled ? true : super.onKeyUp(keyCode, event);
-     }
- 
-+    @Override
-+    public boolean dispatchKeyEvent(KeyEvent event) {
-+        if (mPauseScreensaver != null) {
-+            if (mPauseScreensaver.isActive()) {
-+                if (PauseScreensaver.isPassThroughKey(event.getKeyCode())) {
-+                    if (event.getAction() == KeyEvent.ACTION_DOWN) mPauseScreensaver.onUserActivity();
-+                    return super.dispatchKeyEvent(event);
-+                }
-+                // Any other key only wakes the screen up: swallow both its down and up events
-+                if (event.getAction() == KeyEvent.ACTION_UP) mPauseScreensaver.onUserActivity();
-+                return true;
-+            }
-+            if (event.getAction() == KeyEvent.ACTION_DOWN) mPauseScreensaver.restartTimer();
-+        }
-+        return super.dispatchKeyEvent(event);
-+    }
-+
-     // to handle touch event before on ui change
-     @Override
-     public boolean dispatchTouchEvent(MotionEvent event) {
-+        if (mPauseScreensaver != null) {
-+            if (mPauseScreensaver.isActive()) {
-+                if (event.getAction() == MotionEvent.ACTION_UP) mPauseScreensaver.onUserActivity();
-+                return true;
-+            }
-+            if (event.getAction() == MotionEvent.ACTION_DOWN) mPauseScreensaver.restartTimer();
-+        }
- 
-         boolean handle = false;
-         if(mPlayerController!=null)
-@@ -3289,6 +3532,31 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
- 
-     private final static String SHOW_FORMAT = "%s  -  S%02dE%02d  -  %s";
- 
-+    private String getVideoQualityBadge() {
-+        int width = Player.sPlayer != null ? Player.sPlayer.getVideoWidth() : 0;
-+        int height = Player.sPlayer != null ? Player.sPlayer.getVideoHeight() : 0;
-+        if ((width <= 0 || height <= 0) && mVideoMetadata != null) {
-+            width = mVideoMetadata.getVideoWidth();
-+            height = mVideoMetadata.getVideoHeight();
-+        }
-+        String badge = VideoQualityBadge.fromSize(width, height);
-+        if (badge == null && mVideoInfo != null) {
-+            badge = VideoQualityBadge.fromDefinition(mVideoInfo.videoDefinition);
-+        }
-+        if (mVideoMetadata != null && mVideoMetadata.getVideoTrack() != null) {
-+            badge = VideoQualityBadge.withHdr(badge, mVideoMetadata.getVideoTrack().colorTrc);
-+        }
-+        return badge;
-+    }
-+
-+    private void updatePlayerControllerTitle() {
-+        if (mPlayerController != null && mTitle != null) {
-+            String badge = getVideoQualityBadge();
-+            String fullTitle = (badge != null && !badge.isEmpty()) ? mTitle + "  [" + badge + "]" : mTitle;
-+            mPlayerController.setVideoTitle(fullTitle);
-+        }
-+    }
-+
-     public void setVideoInfo(VideoDbInfo info){
-         mVideoInfo = info;
-         int viewMode = VideoEffect.getDefaultMode();
-@@ -3305,9 +3573,6 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
- 
-             if (getIntent() != null && mUri != null) {
-                 getIntent().setData(mUri);
--                getIntent().removeExtra("title");
--                getIntent().removeExtra(Intent.EXTRA_TITLE);
--                getIntent().removeExtra("extra_name");
-             }
- 
-             if (!mCling && !TextUtils.isEmpty(mVideoInfo.title)) {
-@@ -3322,7 +3587,11 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-                 mMovieOrShowName = mVideoInfo.scraperTitle;
-                 if (mMovieOrShowName != null) {
-                     if (mVideoInfo.isShow) {
--                        mTitle = String.format(Locale.getDefault(), SHOW_FORMAT, mMovieOrShowName, mVideoInfo.scraperSeasonNr, mVideoInfo.scraperEpisodeNr, mVideoInfo.scraperEpisodeName);
-+                        if (mVideoInfo.scraperEpisodeName != null && !mVideoInfo.scraperEpisodeName.isEmpty()) {
-+                            mTitle = String.format(Locale.getDefault(), SHOW_FORMAT, mMovieOrShowName, mVideoInfo.scraperSeasonNr, mVideoInfo.scraperEpisodeNr, mVideoInfo.scraperEpisodeName);
-+                        } else {
-+                            mTitle = String.format(Locale.getDefault(), "%s  -  S%02dE%02d", mMovieOrShowName, mVideoInfo.scraperSeasonNr, mVideoInfo.scraperEpisodeNr);
-+                        }
-                     } else {
-                         mTitle = mMovieOrShowName;
-                     }
-@@ -3330,6 +3599,12 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-                 if (!TextUtils.isEmpty(mVideoInfo.scraperCover)) {
-                     mPosterPath = mVideoInfo.scraperCover;
-                 }
-+            } else if (mStreamTitle != null) {
-+                // Not scraped (yet): the source title (torrent topic...) plus the episode number
-+                mTitle = mStreamTitle.title;
-+                if (mStreamTitle.isTvShow) {
-+                    mMovieOrShowName = mStreamTitle.showName;
-+                }
-             }
- 
-             switch (mVideoInfo.videoStereo) {
-@@ -3375,7 +3650,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-             }
-         }
- 
--        mPlayerController.setVideoTitle(mTitle);
-+        updatePlayerControllerTitle();
-         if (log.isDebugEnabled()) log.debug("setVideoInfo: mTitle {}, call postVideoInfoAndPrepared", mTitle);
-         postVideoInfoAndPrepared();
-     }
-@@ -3384,6 +3659,9 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-      * set start state = removing progress + enabling controllers
-      */
-     private void  postVideoInfoAndPrepared() {
-+        if (PlayerService.sPlayerService == null) {
-+            return;
-+        }
-         if (log.isDebugEnabled()) log.debug("postVideoInfoAndPrepared mVideoInfo!= null && (PlayerState PREPARED || PLAYING)={}", String.valueOf((PlayerService.sPlayerService.mPlayerState == PlayerService.PlayerState.PREPARED||PlayerService.sPlayerService.mPlayerState == PlayerService.PlayerState.PLAYING) && mVideoInfo != null));
-         // ex onStreamingUriOK
-         if ((PlayerService.sPlayerService.mPlayerState == PlayerService.PlayerState.PREPARED||PlayerService.sPlayerService.mPlayerState == PlayerService.PlayerState.PLAYING) && mVideoInfo != null) {
-@@ -3396,6 +3674,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-             mProgressView.setVisibility(View.GONE);
-             PlayerService.sPlayerService.setAudioFilt();
-             mPlayerController.start();
-+            updatePlayerControllerTitle();
-             // Now that the video is loaded, Video info should be avalaible
-             if (mInfoMenuItem != null) {
-                 mInfoMenuItem.setVisible(mStreamingUri != null);
-@@ -3416,7 +3695,13 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-     }
- 
-     private void selectVideoInfo(VideoDbInfo videoInfo, PlayerService.ResumeSource resumeSource) {
-+        if (videoInfo == null && mUri != null) {
-+            videoInfo = new VideoDbInfo(mUri);
-+        }
-         mVideoInfo = videoInfo;
-+        if (mVideoInfo != null && (mVideoInfo.title == null || mVideoInfo.id == -1) && mTitle != null) {
-+            mVideoInfo.title = mTitle;
-+        }
-         if (PlayerService.sPlayerService != null) {
-             PlayerService.sPlayerService.setVideoInfo(mVideoInfo, resumeSource);
-             PlayerService.sPlayerService.requestIndexAndScrap();
-@@ -3426,7 +3711,12 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
- 
-     @Override
-     public void onScraped(ScrapeDetailResult result) {
--        PlayerService.sPlayerService.onScraped(result);
-+        if (PlayerService.sPlayerService != null) {
-+            PlayerService.sPlayerService.onScraped(result);
-+        } else if (result != null && result.tag != null && mVideoInfo != null) {
-+            mVideoInfo.updateFromScraper(result);
-+            setVideoInfo(mVideoInfo);
-+        }
-     }
- 
-     /**
-@@ -3459,7 +3749,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
- 
-         mPlayerController.setMediaPlayer(mPlayer);
- 
--        mPlayerController.setVideoTitle(mTitle);
-+        updatePlayerControllerTitle();
-         //mVideoId = getIntent().getIntExtra("id", -1);
- 
-         mCling = intent.getBooleanExtra("cling", false);
-@@ -4314,6 +4604,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         public void onSeekStart(int pos) {
-             if (mSubtitleManager != null)
-                 mSubtitleManager.onSeekStart(pos);
-+            if (mPauseScreensaver != null) mPauseScreensaver.onUserActivity();
-         }
- 
-         public void onSeekComplete() {
-@@ -4327,6 +4618,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         }
- 
-         public void onPlay(int state) {
-+            if (mPauseScreensaver != null) mPauseScreensaver.stop();
-             if (mSubtitleManager != null)
-                 mSubtitleManager.onPlay();
-             sendVideoStateChanged();
-@@ -4352,6 +4644,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-             refreshPhonePlayModeIntroSummary();
-         }
-         public void onPause(int state) {
-+            if (mPauseScreensaver != null) mPauseScreensaver.restartTimer();
- 
-             if (mSubtitleManager != null)
-                 mSubtitleManager.onPause();
-@@ -4375,9 +4668,12 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         public void onOSDUpdate() {
-             if (mPlayerController != null)
-                 mPlayerController.setEnabled(true);
-+            updatePlayerControllerTitle();
-         }
- 
-         public void onVideoMetadataUpdated(VideoMetadata vMetadata) {
-+            mVideoMetadata = vMetadata;
-+            updatePlayerControllerTitle();
-             if (isStereoEffectOn()) {
-                 int mode = vMetadata.getVideoTrack().s3dMode;
-                 if (mode != 0) {
-@@ -4538,7 +4834,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
-         @Override
-         public void onVideoDb(final VideoDbInfo localVideoInfo, final VideoDbInfo remoteVideoInfo) {
-             if (log.isDebugEnabled()) log.debug("onVideoDb: localVideoInfo.subtitleTrack={}, remoteVideoInfo.subtitleTrack={}", ((localVideoInfo != null) ? localVideoInfo.subtitleTrack : "none"), ((remoteVideoInfo != null) ? remoteVideoInfo.subtitleTrack : "none"));
--            if (log.isDebugEnabled()) log.debug("onVideoDb: trakt: {} local {}", localVideoInfo.traktResume, localVideoInfo.resume);
-+            if (log.isDebugEnabled()) log.debug("onVideoDb: trakt: {} local {}", ((localVideoInfo != null) ? localVideoInfo.traktResume : "none"), ((localVideoInfo != null) ? localVideoInfo.resume : "none"));
-             if (log.isDebugEnabled()) log.debug("onVideoDb: localVideoInfo.lastTimePlayed: {}, remoteVideoInfo.lastTimePlayed: {}", ((localVideoInfo != null) ? localVideoInfo.lastTimePlayed : "none"), ((remoteVideoInfo != null) ? remoteVideoInfo.lastTimePlayed : "none"));
-             if (localVideoInfo != null) {
-                 if (remoteVideoInfo != null) {
-@@ -4614,6 +4910,11 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
+@@ -4970,6 +5157,11 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
  
          @Override
          public void setUri(Uri uri, Uri streamingUri){
@@ -1935,46 +1065,41 @@ index fee3c1e4..ac405bd3 100644
 +
 +        @Override
 +        public void setUri(Uri uri, Uri streamingUri, String title){
-             mUri = uri;
-             mStreamingUri = streamingUri;
-             if (getIntent() != null) {
-@@ -4624,15 +4925,23 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
+             // New video: save the previous video's pending zoom, then restore this video's saved
+             // format and zoom, or the global format at 100% when it has none (see VideoZoomStore).
+             if (mSurfaceController != null && (mUri == null || !mUri.equals(uri))) {
+@@ -4985,9 +5177,16 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
+                 } else {
                      getIntent().removeExtra(KEY_STREAMING_URI);
                  }
-             }
-+            if (getIntent() != null) {
-+                // Keep the intent describing the current item: playback restarts from it after
-+                // picture-in-picture or when the activity is recreated.
 +                for (String key : PlayerService.TITLE_EXTRAS) getIntent().removeExtra(key);
 +                if (title != null) getIntent().putExtra("title", title);
 +                ArrayList<String> playlist = getIntent().getStringArrayListExtra(PlayerService.KEY_REMOTE_URLS);
 +                int position = playlist != null ? playlist.indexOf(uri.toString()) : -1;
 +                if (position >= 0) getIntent().putExtra(PlayerService.KEY_REMOTE_POSITION, position);
-+            }
+             }
              final String scheme = mUri.getScheme();
 -            if (getIntent().getStringExtra("title") != null)
--                mTitle = getIntent().getStringExtra("title");
--            else if (getIntent().getStringExtra(Intent.EXTRA_TITLE) != null)
--                mTitle = getIntent().getStringExtra(Intent.EXTRA_TITLE);
--            else if (getIntent().getStringExtra("extra_name") != null)
--                mTitle = getIntent().getStringExtra("extra_name");
--            else if (scheme == null || !scheme.equals("content"))
--                mTitle = FileUtils.getName(mUri);
-+            if (title != null || scheme == null || !scheme.equals("content")) {
-+                mStreamTitle = StreamTitleResolver.resolve(mUri, title);
-+                mTitle = mStreamTitle.title;
-+            } else {
-+                mStreamTitle = null; // content:// without title: keep the current title
-+            }
-+            updatePlayerControllerTitle();
++            if (!TextUtils.isEmpty(title))
++                mTitle = title;
++            else if (getIntent().getStringExtra("title") != null)
+                 mTitle = getIntent().getStringExtra("title");
+             else if (getIntent().getStringExtra(Intent.EXTRA_TITLE) != null)
+                 mTitle = getIntent().getStringExtra(Intent.EXTRA_TITLE);
+@@ -4995,6 +5194,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
+                 mTitle = getIntent().getStringExtra("extra_name");
+             else if (scheme == null || !scheme.equals("content"))
+                 mTitle = FileUtils.getName(mUri);
++            if (mPlayerController != null)
++                mPlayerController.setVideoTitle(mTitle);
              invalidateOptionsMenu();
          }
  
 diff --git a/src/main/java/com/archos/mediacenter/video/player/PlayerController.java b/src/main/java/com/archos/mediacenter/video/player/PlayerController.java
-index 12a61fd0..6be4c65f 100644
+index f3b30e52..b583f04d 100644
 --- a/src/main/java/com/archos/mediacenter/video/player/PlayerController.java
 +++ b/src/main/java/com/archos/mediacenter/video/player/PlayerController.java
-@@ -126,13 +126,15 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -130,13 +130,15 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
      private static final int MSG_HIDE_SYSTEM_BAR = 6;
      private static final int MSG_OVERLAY_FADE_OUT = 7;
      private static final int MSG_SWITCH_FULLSCREEN_WITH_CUTOUT = 8;
@@ -1991,7 +1116,7 @@ index 12a61fd0..6be4c65f 100644
      public static final int SEEK_LONG_DELAY = 50;
      private static final int SEEK_ACCEL_MSECS[]  = {5000, 15000, 30000, 60000};
      private static final int SEEK_SHORT_MSEC     = SEEK_ACCEL_MSECS[0];
-@@ -189,6 +191,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -195,6 +197,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
      //private ImageButton         mFormatButton2;
      private TextView            mOsdLeftTextView;
      private TextView            mOsdRightTextView;
@@ -1999,7 +1124,7 @@ index 12a61fd0..6be4c65f 100644
      private ImageView           mCentralPlayIcon;
      private float               scrollGestureVertical = 0f;
      private float               scrollGestureHorizontal = 0f;
-@@ -219,6 +222,10 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -225,6 +228,10 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
      private boolean             mEnabled;
      private boolean             mDragging;
      private boolean             mSeekComplete;
@@ -2010,7 +1135,7 @@ index 12a61fd0..6be4c65f 100644
      private int                 mSeekKeyDirection;
      private int                 mBarXYIconResource = R.drawable.video_format_arrow_horizontal;
  
-@@ -360,6 +367,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -392,6 +399,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
          mSeekWasPlaying = false;
          mIsStopped = false;
          mSeekComplete = true;
@@ -2020,7 +1145,7 @@ index 12a61fd0..6be4c65f 100644
          mLastRelativePosition = mNextSeek = mLastSeek = -1;
          mLastCrop.bottom = mLastCrop.left = mLastCrop.right = mLastCrop.top = -1;
          mActionBarShowing = mControlBarShowing = mVolumeBarShowing = mSystemBarGone = false;
-@@ -671,6 +681,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -735,6 +745,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
              mControllerViewLeft.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
              mOsdLeftTextView = mControllerViewLeft.findViewById(R.id.osd_left);
              mOsdRightTextView = mControllerViewLeft.findViewById(R.id.osd_right);
@@ -2028,7 +1153,7 @@ index 12a61fd0..6be4c65f 100644
              mControllerViewLeft.setOnKeyListener(new View.OnKeyListener() {
                  @Override
                  public boolean onKey(View v, int keyCode, KeyEvent event) {
-@@ -1103,9 +1114,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1228,9 +1239,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                      break;
                  case MSG_SEEK:
                      if (log.isDebugEnabled()) log.debug("Handle: MSG_SEEK");
@@ -2041,7 +1166,7 @@ index 12a61fd0..6be4c65f 100644
                          int step;
                          if (mJoystickSeekingActive) {
                              // Seeking with a joystick => set either a slow or a fast seeking speed depending on
-@@ -1117,63 +1128,47 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1242,63 +1253,47 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                              step = getSeekAccelStep(mLongSeekTime);
                          }
  
@@ -2129,7 +1254,7 @@ index 12a61fd0..6be4c65f 100644
                      }
                      setProgress();
                      break;
-@@ -1528,6 +1523,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1688,6 +1683,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
              return;
  
          mSeekComplete = true;
@@ -2151,7 +1276,7 @@ index 12a61fd0..6be4c65f 100644
          if (mSeekComplete && !mDragging) {
              onSeekAndDraggingComplete();
          }
-@@ -1565,18 +1575,57 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1725,18 +1735,37 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
          }
      }
  
@@ -2176,26 +1301,6 @@ index 12a61fd0..6be4c65f 100644
 +        updatePauseButton();
 +    }
 +
-+    /**
-+     * Next/previous keys (channel, page, media next/previous, G/H) switch to the next/previous
-+     * video, or change the audio speed like upstream Nova when the user prefers it.
-+     */
-+    private void onNextPreviousKey(boolean next) {
-+        PlayerService service = PlayerService.sPlayerService;
-+        if (service == null) return;
-+        if (VideoPreferencesCommon.isNextPreviousKeysForAudioSpeed(mContext)) {
-+            if (VideoPreferencesCommon.isAudioSpeedEnabled(mContext)) {
-+                if (next) service.incrementAudioSpeed();
-+                else service.decrementAudioSpeed();
-+                showAudioSpeedOSD(service.getAudioSpeed());
-+            }
-+        } else if (next) {
-+            service.playNextVideo();
-+        } else {
-+            service.playPreviousVideo();
-+        }
-+    }
-+
      private void setNextSeekPos(int way) {
          if (log.isDebugEnabled()) log.debug("setNextSeekPos {}", way);
          mSeekDir = way;
@@ -2217,7 +1322,7 @@ index 12a61fd0..6be4c65f 100644
              if (mNextSeek == -1) {
                  mNextSeek = mLastRelativePosition = Player.sPlayer.getRelativePosition();
              }
-@@ -1601,12 +1650,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1761,12 +1790,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
              }
          }
  
@@ -2245,7 +1350,7 @@ index 12a61fd0..6be4c65f 100644
          }
          updatePauseButton();
          if (longPress) {
-@@ -1637,6 +1695,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -1797,6 +1835,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
  
              mDragging = true;
              mSeekComplete = false;
@@ -2254,7 +1359,7 @@ index 12a61fd0..6be4c65f 100644
  
              // By removing these pending progress messages we make sure
              // that a) we won't update the progress while the user adjusts
-@@ -2110,7 +2170,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -2380,7 +2420,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                              hideOsdHandler.removeCallbacks(hideOsdRunnable);
                              hideOsdHandler.postDelayed(hideOsdRunnable, 300);
                          }
@@ -2262,8 +1367,8 @@ index 12a61fd0..6be4c65f 100644
 +                        onSeek(-1, false);
                      }
                  } else {
-                     // Bottom 25% left: decrease audio speed
-@@ -2131,7 +2191,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+                     // Bottom third left: decrease audio speed
+@@ -2401,7 +2441,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                              hideOsdHandler.removeCallbacks(hideOsdRunnable);
                              hideOsdHandler.postDelayed(hideOsdRunnable, 300);
                          }
@@ -2271,8 +1376,8 @@ index 12a61fd0..6be4c65f 100644
 +                        onSeek(1, false);
                      }
                  } else {
-                     // Bottom 25% right: increase audio speed
-@@ -2234,6 +2294,37 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+                     // Bottom third right: increase audio speed
+@@ -2504,6 +2544,37 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
          if (log.isDebugEnabled()) log.debug("showAudioSpeedOSD: audioSpeed={}", audioSpeed);
      }
  
@@ -2310,7 +1415,7 @@ index 12a61fd0..6be4c65f 100644
      public boolean hasFocus() {
          // TODO Auto-generated method stub
          return mControlBar.isFocused() || mVolumeBar.isFocused();
-@@ -2372,6 +2463,10 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+@@ -2674,6 +2745,11 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                                  onSeek(-1, true);
                              }
                              return true;
@@ -2318,34 +1423,38 @@ index 12a61fd0..6be4c65f 100644
 +                        case KeyEvent.KEYCODE_PAGE_UP:
 +                        case KeyEvent.KEYCODE_CHANNEL_DOWN:
 +                        case KeyEvent.KEYCODE_CHANNEL_UP:
++                            return true; // handled on ACTION_UP
                          case KeyEvent.KEYCODE_MEDIA_NEXT:
-                         case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-                             return true; // do nothing
-@@ -2477,27 +2572,43 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
+                             if (event.getRepeatCount() > 0) {
+                                 return true;
+@@ -2839,16 +2915,26 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                          case KeyEvent.KEYCODE_PROG_BLUE:
                              mSettings.switchAudioTrack();
                              return true;
 +                        case KeyEvent.KEYCODE_PAGE_DOWN:
                          case KeyEvent.KEYCODE_CHANNEL_DOWN:
-                         case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
                          case KeyEvent.KEYCODE_G:
--                            if (VideoPreferencesCommon.isAudioSpeedEnabled(mContext)) {
--                                PlayerService.sPlayerService.decrementAudioSpeed();
--                                showAudioSpeedOSD(PlayerService.sPlayerService.getAudioSpeed());
--                            }
-+                            onNextPreviousKey(false);
++                            if (PlayerService.sPlayerService != null) {
++                                PlayerService.sPlayerService.playPrevious();
++                            }
++                            return true;
+                         case KeyEvent.KEYCODE_LEFT_BRACKET: // mpv speed keys
+                             if (VideoPreferencesCommon.isAudioSpeedEnabled(mContext)) {
+                                 PlayerService.sPlayerService.decrementAudioSpeed();
+                                 showAudioSpeedOSD(PlayerService.sPlayerService.getAudioSpeed());
+                             }
                              return true;
 +                        case KeyEvent.KEYCODE_PAGE_UP:
                          case KeyEvent.KEYCODE_CHANNEL_UP:
-                         case KeyEvent.KEYCODE_MEDIA_NEXT:
                          case KeyEvent.KEYCODE_H:
--                            if (VideoPreferencesCommon.isAudioSpeedEnabled(mContext)) {
--                                PlayerService.sPlayerService.incrementAudioSpeed();
--                                showAudioSpeedOSD(PlayerService.sPlayerService.getAudioSpeed());
--                            }
-+                            onNextPreviousKey(true);
-                             return true;
-                     }
++                            if (PlayerService.sPlayerService != null) {
++                                PlayerService.sPlayerService.playNext();
++                            }
++                            return true;
+                         case KeyEvent.KEYCODE_RIGHT_BRACKET:
+                             if (VideoPreferencesCommon.isAudioSpeedEnabled(mContext)) {
+                                 PlayerService.sPlayerService.incrementAudioSpeed();
+@@ -2859,7 +2945,27 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                  }
              }
  
@@ -2375,28 +1484,18 @@ index 12a61fd0..6be4c65f 100644
      Toast mSeekToast = null;
      private void seekToPercent(int percent) {
 diff --git a/src/main/java/com/archos/mediacenter/video/player/PlayerService.java b/src/main/java/com/archos/mediacenter/video/player/PlayerService.java
-index bf504c13..35f1f71d 100644
+index 5fd94698..56d05115 100644
 --- a/src/main/java/com/archos/mediacenter/video/player/PlayerService.java
 +++ b/src/main/java/com/archos/mediacenter/video/player/PlayerService.java
-@@ -62,7 +62,9 @@ import com.archos.mediacenter.utils.introdb.IntroDbQueryParams;
- import com.archos.mediacenter.utils.introdb.IntroSegments;
- import com.archos.mediacenter.utils.trakt.Trakt;
- import com.archos.mediacenter.utils.trakt.TraktService;
-+import com.archos.mediacenter.utils.videodb.ExternalBookmarks;
- import com.archos.mediacenter.utils.videodb.IndexHelper;
-+import com.archos.mediacenter.utils.videodb.StreamTitleResolver;
- import com.archos.mediacenter.utils.videodb.VideoDbInfo;
- import com.archos.mediacenter.video.CustomApplication;
- import com.archos.mediacenter.video.R;
-@@ -272,6 +274,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -285,6 +285,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      public PlayerState  mPlayerState = PlayerState.INIT;
      private MediaSession mSession;
      private UpdateNextTask mUpdateNextTask;
 +    private UpdateNextTask mSwitchVideoTask;
-     private Uri mNextUri;
-     private long mNextVideoId;
-     // keep in sync with res/values/arrays.xml - pref_play_mode_entries
-@@ -281,6 +284,85 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+     private volatile Uri mNextUri;
+     private volatile long mNextVideoId;
+     private static final int MAX_PREVIOUS_HISTORY = 20;
+@@ -306,6 +307,88 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      private static final int PLAYMODE_REPEAT_FOLDER = 3;
      private static final int PLAYMODE_BINGE = 4;
  
@@ -2457,16 +1556,19 @@ index bf504c13..35f1f71d 100644
 +     * Titles describe one item only: they are carried over from the playlist, never from the
 +     * previous item (a folder or library "next" would otherwise inherit the previous title).
 +     */
-+    private void prepareIntentForNextItem(Uri uri, int remotePosition) {
++    private void prepareIntentForNextItem(Uri uri, long videoId, int remotePosition, int resumeMode) {
 +        boolean sameItem = uri.equals(mUri); // repeat-single keeps its title
-+        mUri = uri;
 +        mStreamingUri = uri;
 +        mIntent.setData(uri);
 +        mIntent.putExtra(KEY_STREAMING_URI, mStreamingUri);
-+        mIntent.putExtra(RESUME, RESUME_NO);
++        mIntent.putExtra(RESUME, resumeMode);
++        mIntent.putExtra("id", (int) videoId);
 +        clearPositionExtras(mIntent); // Never carry a resume point into the next playback.
 +        if (!sameItem) {
 +            for (String key : TITLE_EXTRAS) mIntent.removeExtra(key);
++            mIntent.removeExtra(KEY_ORIGINAL_TORRENT_URL);
++            mIntent.removeExtra(PlayerActivity.KEY_TORRENT_URL);
++            mIntent.removeExtra(PlayerActivity.KEY_TORRENT);
 +        }
 +        if (mRemoteUrlsList != null) {
 +            mRemotePosition = remotePosition >= 0 ? remotePosition : mRemoteUrlsList.indexOf(uri.toString());
@@ -2482,7 +1584,19 @@ index bf504c13..35f1f71d 100644
      public static final int LAST_POSITION_UNKNOWN = -1;
      public static final int LAST_POSITION_END = -2;
  
-@@ -442,7 +524,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -460,6 +543,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+             mUpdateNextTask.setListener(null);
+             mUpdateNextTask = null;
+         }
++        if (mSwitchVideoTask != null) {
++            mSwitchVideoTask.cancel(false);
++            mSwitchVideoTask.setListener(null);
++            mSwitchVideoTask = null;
++        }
+     }
+ 
+     private void updateNextVideo(boolean repeatFolder, boolean binge, boolean sync) {
+@@ -472,7 +560,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                  Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                          ? mIntent.getSerializableExtra(VIDEO, Video.class)
                          : (Video) mIntent.getSerializableExtra(VIDEO),
@@ -2491,7 +1605,7 @@ index bf504c13..35f1f71d 100644
          if (!sync) { // seems to be always the case in the calls
              mUpdateNextTask.setListener(new UpdateNextTask.Listener() {
                  @Override
-@@ -495,9 +577,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -534,9 +622,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
              mPlayer.setLooping(false);
              if (PLAYMODE_SINGLE == newPlaymode) {
                  if (log.isDebugEnabled()) log.debug("setPlaymode: PLAYMODE_SINGLE");
@@ -2508,20 +1622,15 @@ index bf504c13..35f1f71d 100644
              } else if (PLAYMODE_FOLDER == newPlaymode) {
                  if (log.isDebugEnabled()) log.debug("setPlaymode: PLAYMODE_FOLDER");
                  updateNextVideo(false, false, wait);
-@@ -513,6 +599,60 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -555,6 +647,61 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          }
      }
  
-+    public void playNextVideo() {
-+        switchVideo(false);
-+    }
-+
-+    public void playPreviousVideo() {
-+        switchVideo(true);
-+    }
-+
 +    private void switchVideo(final boolean previous) {
 +        if (mUri == null || mIntent == null) {
++            if (previous) {
++                playPreviousFromHistory();
++            }
 +            return;
 +        }
 +        if (mSwitchVideoTask != null) {
@@ -2552,12 +1661,18 @@ index bf504c13..35f1f71d 100644
 +                    if (mPlayerFrontend != null) {
 +                        mPlayerFrontend.onCompletion();
 +                    }
-+                    prepareIntentForNextItem(uri, position);
-+                    mVideoId = (int) id;
++                    prepareIntentForNextItem(uri, id, position, RESUME_NO);
++                    if (previous) {
++                        // Prevent onStart() from pushing the item we are leaving back onto mPreviousStack.
++                        mUri = uri;
++                    }
++                    mVideoId = id;
 +                    mNextUri = null;
 +                    mNextVideoId = -1;
 +                    mPlaybackSession.reset(null, null);
 +                    onStart(mIntent);
++                } else if (previous) {
++                    playPreviousFromHistory();
 +                } else {
 +                    if (log.isDebugEnabled()) log.debug("switchVideo: no video found (previous={})", previous);
 +                }
@@ -2569,20 +1684,9 @@ index bf504c13..35f1f71d 100644
      /*
          TO TEST
          Indexing
-@@ -678,15 +818,30 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
-                 break;
+@@ -733,8 +880,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          }
          if (log.isDebugEnabled()) log.debug("onStart() {}", mUri);
-+        // Any position extra, even 0 ("start over"), is the launching application's choice:
-+        // readLaunchPosition() cannot tell 0 from absent, so check the extras themselves.
-+        if (mResume == RESUME_NO && explicitPosition <= 0 && !ExternalResumeIntent.hasPositionExtra(intent)) {
-+            // Unindexed streams (TorrServe...) keep their resume point outside the media db
-+            int savedPos = ExternalBookmarks.getBookmark(this, mUri);
-+            if (savedPos > 0) {
-+                mResume = RESUME_FROM_LAST_POS;
-+                if (log.isDebugEnabled()) log.debug("PlayerService.onStart: Found external bookmark={}, set mResume=RESUME_FROM_LAST_POS", savedPos);
-+            }
-+        }
          mStreamingUri = IntentCompat.getParcelableExtra(intent, KEY_STREAMING_URI, Uri.class);
 +        // The playlist belongs to the launching command: a later command without one (e.g. a new
 +        // video sent while the player is open) must not inherit next/previous from the old one.
@@ -2595,14 +1699,7 @@ index bf504c13..35f1f71d 100644
          mVideoId = intent.getIntExtra("id", -1);
          if (log.isDebugEnabled()) log.debug("onStart mVideoId={}", mVideoId);
          mTorrentFilePosition = mIntent.getIntExtra(PlayerActivity.KEY_TORRENT, -1);
- 
-         // when mVideoInfo uri is the same as intent uri -> info has already been retrieved !
--        if(mVideoInfo!=null&&mVideoInfo.uri.equals(mUri)){
-+        if(mVideoInfo!=null&&mVideoInfo.uri!=null&&mVideoInfo.uri.equals(mUri)){
-             // Reusing metadata must not turn an explicit external position=0 (or malformed
-             // position command) into a database resume for a new playback of the same URI.
-             if (PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(
-@@ -1017,7 +1172,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1071,7 +1223,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          if(mTorrentFilePosition==-1)
              prepareSubs();
          if(mPlayerFrontend!=null)
@@ -2611,7 +1708,7 @@ index bf504c13..35f1f71d 100644
          final int generation = ++mSourceRequestGeneration;
          final Player player = mPlayer;
          final Uri uri = mStreamingUri;
-@@ -1072,6 +1227,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1126,6 +1278,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
  
          void setUri(Uri mUri, Uri streamingUri);
  
@@ -2623,7 +1720,7 @@ index bf504c13..35f1f71d 100644
          void setVideoInfo(VideoDbInfo mVideoInfo);
  
          void onEnd();
-@@ -1247,6 +1407,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1348,6 +1505,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                  mUpdateNextTask.setListener(null);
                  mUpdateNextTask = null;
              }
@@ -2635,7 +1732,7 @@ index bf504c13..35f1f71d 100644
              if (PERIODIC_BOOKMARK_SAVE)
                  mHandler.removeCallbacks(mAutoSaveTask);
              if (mAutoSkipTask != null)
-@@ -1276,7 +1441,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -1383,7 +1545,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
          mPlayerFrontend= playerFrontend;
  
          if(mUri!=null)
@@ -2644,77 +1741,7 @@ index bf504c13..35f1f71d 100644
          if (log.isDebugEnabled()) log.debug("switchPlayerFrontend {}", String.valueOf(mVideoInfo != null));
  
          if(mVideoInfo!=null)
-@@ -1511,9 +1676,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
-     private void requestVideoDb() {
-         if (log.isDebugEnabled()) log.debug("requestVideoDb");
-         mDatabaseInfoHasBeenRetrieved= true;
-+        // Auto-scrape: unscraped videos (notably unindexed streams) get online metadata for the
-+        // OSD. The file name is scraped, as upstream: a torrent topic is too free-form for it.
-         mIndexHelper.requestVideoDb(mUri, mVideoId,
-                 null,
--                this, false, true);
-+                this, true, true);
-     }
- 
-     private class VideoObserver extends ContentObserver implements IndexHelper.ScraperTask.Listener {
-@@ -1550,19 +1717,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
- 
-         @Override
-         public void onScraperTaskResult(ScrapeDetailResult result) {
--            /*if (mVideoInfo != null && result.tag != null) {
--                mVideoInfo.updateFromScraper(result);
--                mVideoInfo.title = result.tag.getTitle();
--                if(result.tag.getCover()!=null)
--                    mVideoInfo.scraperCover = result.tag.getCover().getPath();
--                if (mVideoInfo.id != -1) {
--                    result.tag.save(PlayerService.this, mVideoInfo.id);
--                }
--                else
--                    mScraperTag = result.tag; // save it, it will be retrieved when index has worked
--                if (!PrivateMode.isActive())
--                updateNowPlayingMetadata();
--            }*/
-+            onScraped(result);
-         }
-     }
- 
-@@ -1601,8 +1756,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
-         if (!PrivateMode.isActive()&&mVideoInfo!=null) {
-             mVideoInfo.lastTimePlayed = Long.valueOf(System.currentTimeMillis() / 1000L);
-         }
--        mUri = mVideoInfo.uri;
--        mIntent.setData(mUri);
-+        if (mVideoInfo != null && mVideoInfo.uri != null) {
-+            mUri = mVideoInfo.uri;
-+            mIntent.setData(mUri);
-+        }
-         if (!PrivateMode.isActive()) {
-             updateNowPlayingMetadata();
-         }
-@@ -1654,7 +1811,21 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
-     }
- 
-     @Override
--    public void onScraped(ScrapeDetailResult result) {}
-+    public void onScraped(ScrapeDetailResult result) {
-+        if (log.isDebugEnabled()) log.debug("onScraped: result={}", result);
-+        // Online metadata found during playback only feeds the OSD and the now-playing card.
-+        // It is deliberately not saved: the match is guessed from a stream title, while the
-+        // media library scraper (with its own matching and user overrides) owns the database.
-+        if (result != null && result.tag != null && mVideoInfo != null) {
-+            mVideoInfo.updateFromScraper(result);
-+            if (mPlayerFrontend != null) {
-+                mPlayerFrontend.setVideoInfo(mVideoInfo);
-+            }
-+            if (!PrivateMode.isActive()) {
-+                updateNowPlayingMetadata();
-+            }
-+        }
-+    }
- 
-     private void postPreparedAndVideoDb() {
-         if (log.isDebugEnabled()) log.debug("postPreparedAndVideoDb");
-@@ -1853,7 +2024,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+@@ -2061,7 +2223,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
  
      public void requestIndexAndScrap(){
          if (!PrivateMode.isActive()) {
@@ -2723,82 +1750,94 @@ index bf504c13..35f1f71d 100644
                  mHasRequestedIndexing = true;
  
                  getContentResolver().registerContentObserver(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, true, mVideoObserver);
-@@ -1907,15 +2078,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
-             if(mPlayerFrontend!=null) {
-                 mPlayerFrontend.onCompletion();
-             }
--            mUri = mNextUri;
--            mStreamingUri=mUri;
--            mIntent.setData(mUri);
--            mIntent.putExtra(KEY_STREAMING_URI, mStreamingUri);
--            mIntent.putExtra(RESUME, RESUME_NO);
--            clearPositionExtras(mIntent); // Never carry a resume point into the next playback.
--            // Auto-next and repeat are new playback sessions too. Rotate the generation so a
--            // delayed checkpoint from the completed item cannot reattach to the new session.
--            mIntent.putExtra(LAUNCH_GENERATION, UUID.randomUUID().toString());
-+            // Auto-next and repeat are new playback sessions too (new launch generation).
-+            prepareIntentForNextItem(mNextUri, -1);
-             mVideoId = mNextVideoId;
-             mNextUri = null;
-             mNextVideoId = -1;
-@@ -2722,24 +2886,47 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
-         mSession.setActive(false);
+@@ -2134,36 +2296,32 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      }
  
-+    private static String formatEpisode(int season, int episode, String episodeName) {
-+        String label = String.format(Locale.ROOT, "S%02dE%02d", season, episode);
-+        return episodeName == null || episodeName.isEmpty() ? label : label + " - " + episodeName;
+     /**
+-     * Start the URI prepared by {@link UpdateNextTask}, if any.
++     * Start the URI prepared by {@link UpdateNextTask}, or look up the next item in playlist/folder/library.
+      */
+     public void playNext() {
+-        if (!playNextInternal(false) && log.isDebugEnabled()) {
+-            log.debug("playNext: no next video");
++        if (!playNextInternal(false)) {
++            switchVideo(false);
+         }
+     }
+ 
+     /**
+-     * Return to the previously played video, if any.
++     * Switch to the previous item in playlist/folder/library, or fall back to session playback history.
+      */
+     public void playPrevious() {
++        switchVideo(true);
 +    }
 +
-     /**
-      * Update title and pic on now playing card
-      */
-     private void updateNowPlayingMetadata() {
-         if (mSession == null || mVideoInfo == null) return;
-         MediaMetadata.Builder metadataBuilder = new MediaMetadata.Builder();
--        String title = mVideoInfo.scraperTitle!=null?mVideoInfo.scraperTitle:mVideoInfo.title!=null?mVideoInfo.title:FileUtils.getFileNameWithoutExtension(mUri);
-+        String title;
-+        String subtitle = null;
-+        if (mVideoInfo != null && mVideoInfo.scraperTitle != null) {
-+            title = mVideoInfo.scraperTitle;
-+            if (mVideoInfo.isShow) {
-+                subtitle = formatEpisode(mVideoInfo.scraperSeasonNr, mVideoInfo.scraperEpisodeNr, mVideoInfo.scraperEpisodeName);
-+                title += " - " + subtitle;
-+            }
-+        } else {
-+            // Not scraped: the source title (torrent topic...) as is, plus the episode number
-+            StreamTitleResolver.Result resolved = StreamTitleResolver.resolve(mUri, getSourceTitle());
-+            title = resolved.title;
-+            if (resolved.isTvShow) {
-+                subtitle = formatEpisode(resolved.season, resolved.episode, null);
-+            }
-+        }
-         metadataBuilder.putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE,
-                 title);
--        metadataBuilder.putString(MediaMetadata.METADATA_KEY_TITLE,title);
-+        metadataBuilder.putString(MediaMetadata.METADATA_KEY_TITLE, title);
-+        if (subtitle != null) {
-+            metadataBuilder.putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, subtitle);
-+        }
-         metadataBuilder.putString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI,
--                mVideoInfo.scraperCover);
-+                mVideoInfo != null ? mVideoInfo.scraperCover : null);
-         Bitmap bitmap = null;
--        if (mVideoInfo.scraperCover != null && !mVideoInfo.scraperCover.isEmpty()) {
-+        if (mVideoInfo != null && mVideoInfo.scraperCover != null && !mVideoInfo.scraperCover.isEmpty()) {
-             // Video has a poster, try to decode it
-             bitmap = com.archos.mediacenter.utils.BitmapUtils.decodeSampledBitmapFromFile(mVideoInfo.scraperCover, 512, 512);
++    private void playPreviousFromHistory() {
+         PlaybackHistoryEntry previous = mPreviousStack.pollFirst();
+         if (previous == null) {
+             if (log.isDebugEnabled()) log.debug("playPrevious: no previous video");
+             return;
          }
--        if (bitmap == null && mVideoInfo.id >= 0 && (mVideoInfo.scraperCover == null || mVideoInfo.scraperCover.isEmpty())) {
-+        if (bitmap == null && mVideoInfo != null && mVideoInfo.id >= 0 && (mVideoInfo.scraperCover == null || mVideoInfo.scraperCover.isEmpty())) {
-             // No poster available, generate thumbnail
-             BitmapFactory.Options options = new BitmapFactory.Options();
-             options.inSampleSize = 2;
+-        if (log.isDebugEnabled()) log.debug("playPrevious: {}", previous.uri);
++        if (log.isDebugEnabled()) log.debug("playPreviousFromHistory: {}", previous.uri);
+         stopAndSaveVideoState();
++        prepareIntentForNextItem(previous.uri, previous.videoId, -1, RESUME_FROM_LAST_POS);
+         mUri = previous.uri;
+-        mStreamingUri = mUri;
+-        mIntent.setData(mUri);
+-        mIntent.putExtra(KEY_STREAMING_URI, mStreamingUri);
+-        mIntent.putExtra(RESUME, RESUME_FROM_LAST_POS);
+-        mIntent.putExtra("id", (int) previous.videoId);
+-        clearPositionExtras(mIntent);
+-        mIntent.putExtra(LAUNCH_GENERATION, UUID.randomUUID().toString());
+-        mIntent.removeExtra(KEY_ORIGINAL_TORRENT_URL);
+-        mIntent.removeExtra(PlayerActivity.KEY_TORRENT_URL);
+-        mIntent.removeExtra(PlayerActivity.KEY_TORRENT);
++        mVideoId = previous.videoId;
+         mNextUri = null;
+         mNextVideoId = -1;
+         mPlaybackSession.reset(null, null);
+@@ -2181,18 +2339,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+         if (fromCompletion && mPlayerFrontend != null) {
+             mPlayerFrontend.onCompletion();
+         }
+-        mStreamingUri = nextUri;
+-        mIntent.setData(nextUri);
+-        mIntent.putExtra(KEY_STREAMING_URI, nextUri);
+-        mIntent.putExtra(RESUME, RESUME_NO);
+-        mIntent.putExtra("id", (int) nextVideoId);
+-        clearPositionExtras(mIntent); // Never carry a resume point into the next playback.
+-        // Auto-next, repeat and manual skip are new playback sessions too. Rotate the generation
+-        // so a delayed checkpoint from the completed item cannot reattach to the new session.
+-        mIntent.putExtra(LAUNCH_GENERATION, UUID.randomUUID().toString());
+-        mIntent.removeExtra(KEY_ORIGINAL_TORRENT_URL);
+-        mIntent.removeExtra(PlayerActivity.KEY_TORRENT_URL);
+-        mIntent.removeExtra(PlayerActivity.KEY_TORRENT);
++        // Auto-next, repeat and manual skip are new playback sessions too (new launch generation).
++        prepareIntentForNextItem(nextUri, nextVideoId, -1, RESUME_NO);
++        mVideoId = nextVideoId;
+         mNextUri = null;
+         mNextVideoId = -1;
+         // Repeat-single legitimately starts the same URI, but it is still a new playback.
+@@ -3057,10 +3206,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
+         } else {
+             availableActions |= PlaybackState.ACTION_PLAY;
+         }
+-        if (mNextUri != null) {
++        if (mNextUri != null || (mRemoteUrlsList != null && mRemoteUrlsList.size() > 1)) {
+             availableActions |= PlaybackState.ACTION_SKIP_TO_NEXT;
+         }
+-        if (!mPreviousStack.isEmpty()) {
++        if (!mPreviousStack.isEmpty() || (mRemoteUrlsList != null && mRemoteUrlsList.size() > 1)) {
+             availableActions |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+         }
+         return availableActions;
 diff --git a/src/main/java/com/archos/mediacenter/video/player/UpdateNextTask.java b/src/main/java/com/archos/mediacenter/video/player/UpdateNextTask.java
-index 326dd38f..631d9e67 100644
+index a5e4a209..7ea5cb60 100644
 --- a/src/main/java/com/archos/mediacenter/video/player/UpdateNextTask.java
 +++ b/src/main/java/com/archos/mediacenter/video/player/UpdateNextTask.java
-@@ -65,6 +65,7 @@ public class UpdateNextTask {
+@@ -66,6 +66,7 @@ public class UpdateNextTask {
      private static final Logger log = LoggerFactory.getLogger(UpdateNextTask.class);
  
      private final ArrayList<String> mRemoteUrlsList;
@@ -2806,7 +1845,7 @@ index 326dd38f..631d9e67 100644
      private final int mRemotePosition;
      private final ContentResolver mResolver;
      private final long mPlaylistId;
-@@ -78,21 +79,38 @@ public class UpdateNextTask {
+@@ -79,21 +80,38 @@ public class UpdateNextTask {
      protected static class Result {
          public final Uri uri;
          public final long id;
@@ -2845,7 +1884,7 @@ index 326dd38f..631d9e67 100644
          mRemotePosition = remotePosition;
          mListener = null;
          mPlaylistId = playlistId;
-@@ -111,10 +129,13 @@ public class UpdateNextTask {
+@@ -112,10 +130,13 @@ public class UpdateNextTask {
      // WHERE bucket_id=? AND _data > ?
      private final static String QUERY_WHERE_NEXT_VIDEO_IN_FOLDER = VideoStore.Video.VideoColumns.BUCKET_ID + "=? AND " +
              VideoStore.MediaColumns.DATA + ">?";
@@ -2859,7 +1898,7 @@ index 326dd38f..631d9e67 100644
  
      private static Cursor getNextInBucket(ContentResolver cr, int bucketId, String fullPathOfVideo) {
          if (log.isDebugEnabled()) log.debug("getNextInBucket: bucketId {} for video {}", bucketId, fullPathOfVideo);
-@@ -125,6 +146,15 @@ public class UpdateNextTask {
+@@ -126,6 +147,15 @@ public class UpdateNextTask {
                  new String[] { String.valueOf(bucketId), fullPathOfVideo },
                  QUERY_ORDER_BY_DATA_LIMIT1);
      }
@@ -2875,7 +1914,7 @@ index 326dd38f..631d9e67 100644
      private static Cursor getFirstInBucket(ContentResolver cr, int bucketId) {
          if (log.isDebugEnabled()) log.debug("getFirstInBucket: {}", bucketId);
          return cr.query(
-@@ -134,6 +164,15 @@ public class UpdateNextTask {
+@@ -135,6 +165,15 @@ public class UpdateNextTask {
                  new String[] { String.valueOf(bucketId) },
                  QUERY_ORDER_BY_DATA_LIMIT1);
      }
@@ -2891,7 +1930,7 @@ index 326dd38f..631d9e67 100644
      private Result findEpisode(int episode, int season, long show){
          if (log.isDebugEnabled()) log.debug("findEpisode: look for episode {}", episode);
          String [] projection2 = new String[]{VideoStore.MediaColumns.DATA,VideoStore.Files.FileColumns._ID,VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE};
-@@ -161,22 +200,79 @@ public class UpdateNextTask {
+@@ -162,22 +201,79 @@ public class UpdateNextTask {
          return null;
      }
  
@@ -2980,7 +2019,7 @@ index 326dd38f..631d9e67 100644
          } else {
              if (log.isDebugEnabled()) log.debug("UpdateNextTask.Result: mRemoteUrlsList null, mPlaylistId {}, mVideo {}", mPlaylistId, ((mVideo == null) ? "null" : mVideo.getFilePath()));
              if (mPlaylistId != -1 && mVideo != null) { //next in playlist
-@@ -186,17 +282,25 @@ public class UpdateNextTask {
+@@ -187,17 +283,25 @@ public class UpdateNextTask {
  
                  // binge watch mode to find next episode
                  if (binge && currentEpisodeId != -1) {
@@ -3016,7 +2055,7 @@ index 326dd38f..631d9e67 100644
                  }
  
                  boolean useNextVideo = false;
-@@ -223,19 +327,37 @@ public class UpdateNextTask {
+@@ -224,19 +328,37 @@ public class UpdateNextTask {
                          if (log.isDebugEnabled()) log.debug("UpdateNextTask.Result: cursor not null");
                          int movieIdColumn = cursor.getColumnIndex(VideoStore.VideoList.Columns.M_ONLINE_ID);
                          int episodeIdColumn = cursor.getColumnIndex(VideoStore.VideoList.Columns.E_ONLINE_ID);
@@ -3065,7 +2104,7 @@ index 326dd38f..631d9e67 100644
                                  }
                              }
                          }
-@@ -247,7 +369,7 @@ public class UpdateNextTask {
+@@ -248,7 +370,7 @@ public class UpdateNextTask {
                  return null;
              }
          }
@@ -3074,7 +2113,7 @@ index 326dd38f..631d9e67 100644
              if (log.isDebugEnabled()) log.debug("UpdateNextTask.Result: scheme for {} not supported -> cannot list folder thus no next...", mUri);
              return null;
          }
-@@ -278,15 +400,20 @@ public class UpdateNextTask {
+@@ -279,15 +401,20 @@ public class UpdateNextTask {
                      if (cursor1 != null) cursor1.close();
                      if (show > 0 && season >= 0 && episode >= 0) {
                          if (log.isDebugEnabled()) log.debug("current episode : {} {}", episode, mUri);
@@ -3101,7 +2140,7 @@ index 326dd38f..631d9e67 100644
                      }
                  }
                  if (cursor1 != null) cursor1.close();
-@@ -295,8 +422,12 @@ public class UpdateNextTask {
+@@ -296,8 +423,12 @@ public class UpdateNextTask {
                  int bucketId = FileUtils.getBucketId(mUri);
                  if (log.isDebugEnabled()) log.debug("UpdateNextTask.Result: trying to find for bucketId {}", bucketId);
                  Cursor cursor;
@@ -3116,7 +2155,7 @@ index 326dd38f..631d9e67 100644
                  if (cursor != null) {
                      try {
                          if (cursor.moveToFirst()) {
-@@ -304,21 +435,25 @@ public class UpdateNextTask {
+@@ -305,21 +436,25 @@ public class UpdateNextTask {
                              int idColumn = cursor.getColumnIndex(VideoStore.Files.FileColumns._ID);
                              if (dataColumn >= 0) nextUri = Uri.parse(cursor.getString(dataColumn));
                              if (idColumn >= 0) nextId = cursor.getInt(idColumn);
@@ -3147,7 +2186,7 @@ index 326dd38f..631d9e67 100644
                      if (cursor != null) {
                          try {
                              if (cursor.moveToFirst()) {
-@@ -326,15 +461,15 @@ public class UpdateNextTask {
+@@ -327,15 +462,15 @@ public class UpdateNextTask {
                                  int idColumn = cursor.getColumnIndex(VideoStore.Files.FileColumns._ID);
                                  if (dataColumn >= 0) nextUri = Uri.parse(cursor.getString(dataColumn));
                                  if (idColumn >= 0) nextId = cursor.getInt(idColumn);
@@ -3165,9 +2204,9 @@ index 326dd38f..631d9e67 100644
 -                // 3. try to find the next file within the filesystem
 +                // 3. try to find the next/prev file within the filesystem
                  if (mUri.getScheme() == null)
-                     mUri = Uri.parse("file://" + mUri.toString());
+                     mUri = VideoUtils.getFileUriFromMediaLibPath(mUri.toString());
                  Uri parentUri = FileUtils.getParentUrl(mUri);
-@@ -366,18 +501,31 @@ public class UpdateNextTask {
+@@ -367,18 +502,31 @@ public class UpdateNextTask {
                              }
                              // if it is found
                              if (current != -1) {
@@ -3211,7 +2250,7 @@ index 326dd38f..631d9e67 100644
                              } else if (log.isDebugEnabled()) log.debug("updateNextVideo({}) - could not find video in list:{}", repeatFolder, mUri);
                          } else if (log.isDebugEnabled()) log.debug("updateNextVideo({}) - could not list files / empty dir:{}", repeatFolder, mUri);
                      } catch (IOException e) {
-@@ -398,7 +546,11 @@ public class UpdateNextTask {
+@@ -399,7 +547,11 @@ public class UpdateNextTask {
      }
  
      public void execute(boolean repeatFolder, boolean binge) {
@@ -3224,7 +2263,7 @@ index 326dd38f..631d9e67 100644
          executor.execute(() -> {
              try {
                  Result result = mFuture.get();
-@@ -408,11 +560,11 @@ public class UpdateNextTask {
+@@ -409,11 +561,11 @@ public class UpdateNextTask {
                          if (log.isDebugEnabled()) log.debug("onPostExecute: result={}, mListener={}", (result != null ? result.uri : "null"), (mListener != null ? "set" : "null"));
                          if (mListener != null) {
                              if (result != null) {
@@ -3239,95 +2278,11 @@ index 326dd38f..631d9e67 100644
                              }
                          } else {
                              if (log.isDebugEnabled()) log.debug("onPostExecute: mListener is null, cannot call onResult");
-diff --git a/src/main/java/com/archos/mediacenter/video/player/VideoQualityBadge.java b/src/main/java/com/archos/mediacenter/video/player/VideoQualityBadge.java
-new file mode 100644
-index 00000000..9e118db2
---- /dev/null
-+++ b/src/main/java/com/archos/mediacenter/video/player/VideoQualityBadge.java
-@@ -0,0 +1,65 @@
-+// Copyright 2026 Archos SA / Nova Video Player Project
-+//
-+// Licensed under the Apache License, Version 2.0 (the "License");
-+// you may not use this file except in compliance with the License.
-+// You may obtain a copy of the License at
-+//
-+//      http://www.apache.org/licenses/LICENSE-2.0
-+//
-+// Unless required by applicable law or agreed to in writing, software
-+// distributed under the License is distributed on an "AS IS" BASIS,
-+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+// See the License for the specific language governing permissions and
-+// limitations under the License.
-+
-+package com.archos.mediacenter.video.player;
-+
-+import com.archos.mediaprovider.video.VideoStore;
-+
-+/**
-+ * Short resolution label ("4K", "1080p"...) shown next to the title in the OSD.
-+ */
-+final class VideoQualityBadge {
-+
-+    // FFmpeg AVColorTransferCharacteristic values of HDR transfer functions
-+    private static final int TRC_SMPTE2084_PQ = 16;
-+    private static final int TRC_ARIB_STD_B67_HLG = 18;
-+
-+    private VideoQualityBadge() {
-+    }
-+
-+    /**
-+     * Label from the decoded frame size. Both dimensions are considered so that cropped
-+     * (scope, 1920x800) and portrait videos get the label of their source resolution.
-+     *
-+     * @return the label, or null when the size is unknown
-+     */
-+    static String fromSize(int width, int height) {
-+        if (width <= 0 || height <= 0) return null;
-+        int max = Math.max(width, height);
-+        int min = Math.min(width, height);
-+        if (max >= 3800 || min >= 2000) return "4K";
-+        if (max >= 2500 || min >= 1400) return "1440p";
-+        if (max >= 1700 || min >= 1000) return "1080p";
-+        if (max >= 1200 || min >= 700) return "720p";
-+        if (max >= 700 || min >= 450) return "480p";
-+        return "SD";
-+    }
-+
-+    /** Label from the media library definition column, or null. */
-+    static String fromDefinition(int definition) {
-+        switch (definition) {
-+            case VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_4K: return "4K";
-+            case VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_1080P: return "1080p";
-+            case VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_720P: return "720p";
-+            case VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_SD: return "SD";
-+            default: return null;
-+        }
-+    }
-+
-+    /** Appends " HDR" for PQ (HDR10/HDR10+/Dolby Vision base layer) and HLG transfers. */
-+    static String withHdr(String badge, int colorTrc) {
-+        if (badge == null) return null;
-+        return colorTrc == TRC_SMPTE2084_PQ || colorTrc == TRC_ARIB_STD_B67_HLG ? badge + " HDR" : badge;
-+    }
-+}
-diff --git a/src/main/java/com/archos/mediacenter/video/utils/PlayUtils.java b/src/main/java/com/archos/mediacenter/video/utils/PlayUtils.java
-index bfd068bc..b6630003 100644
---- a/src/main/java/com/archos/mediacenter/video/utils/PlayUtils.java
-+++ b/src/main/java/com/archos/mediacenter/video/utils/PlayUtils.java
-@@ -358,7 +358,7 @@ public class PlayUtils implements IndexHelper.Listener {
-                     } else {
-                         // TODO FIXME passing file to 3rd party player is not working
-                         subFile = new File(subPath);
--                        subUri = FileProvider.getUriForFile(context, "org.courville.nova.provider", subFile);
-+                        subUri = FileProvider.getUriForFile(context, context.getApplicationContext().getPackageName() + ".provider", subFile);
-                         MxSubPaths.add(subUri);
-                     }
-                     if (log.isDebugEnabled()) log.debug("onResumeReady: subPath {} -> subUri {}-> subLanguage {}", subPath, subUri, subLanguage);
 diff --git a/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java b/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java
-index 34ba1ac4..e1eb6966 100644
+index 58776b5b..c5690e48 100644
 --- a/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java
 +++ b/src/main/java/com/archos/mediacenter/video/utils/VideoPreferencesCommon.java
-@@ -174,6 +174,13 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
+@@ -172,6 +172,10 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
      public static final String AUDIO_SPEED_MODE_AUDIOTRACK = "1";
      public static final String AUDIO_SPEED_MODE_ATEMPO = "2";
      public static final String AUDIO_SPEED_MODE_SONIC = "3";
@@ -3335,13 +2290,10 @@ index 34ba1ac4..e1eb6966 100644
 +    public static final String DEFAULT_SEEK_STEP = "10";
 +    public static final String KEY_SEEK_DELAY = "seek_delay";
 +    public static final String DEFAULT_SEEK_DELAY = "300";
-+    public static final String KEY_NEXT_PREVIOUS_KEYS_ACTION = "next_previous_keys_action";
-+    public static final String NEXT_PREVIOUS_KEYS_SWITCH_VIDEO = "switch_video";
-+    public static final String NEXT_PREVIOUS_KEYS_AUDIO_SPEED = "audio_speed";
      public static final String KEY_ENABLE_DYNAMIC_AUDIO_DELAY = "enable_dynamic_audio_delay";
      public static final String KEY_ACTIVATE_REFRESHRATE_SWITCH = "enable_tv_refreshrate_switch_mode";
      public static final String KEY_ACTIVATE_3D_SWITCH = "activate_tv_switch";
-@@ -899,6 +906,41 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
+@@ -732,6 +736,35 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener
          return isAudioSpeedEnabled(PreferenceManager.getDefaultSharedPreferences(context));
      }
  
@@ -3372,12 +2324,6 @@ index 34ba1ac4..e1eb6966 100644
 +        } catch (NumberFormatException e) {
 +            return defaultDelay;
 +        }
-+    }
-+
-+    public static boolean isNextPreviousKeysForAudioSpeed(Context context) {
-+        if (context == null) return false;
-+        return NEXT_PREVIOUS_KEYS_AUDIO_SPEED.equals(PreferenceManager.getDefaultSharedPreferences(context)
-+                .getString(KEY_NEXT_PREVIOUS_KEYS_ACTION, NEXT_PREVIOUS_KEYS_SWITCH_VIDEO));
 +    }
 +
      private void updateAudioDecoderChoiceState(boolean passthroughEnabled) {

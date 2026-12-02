@@ -1,0 +1,31 @@
+diff --git a/Source/avos_mp_video.c b/Source/avos_mp_video.c
+index 00c7d82..ea6fd24 100644
+--- a/Source/avos_mp_video.c
++++ b/Source/avos_mp_video.c
+@@ -459,7 +459,10 @@ int avos_mp_video_seek(avos_mp_t *mp, avos_mp_video_t *video, uint32_t pos)
+ 		int wind_start, stream_total = 0, dir;
+ 
+ 		wind_start = stream_get_current_pos(video->s, &stream_total);
+-		dir = pos >= wind_start ? STREAM_SEEK_FORWARD : STREAM_SEEK_BACKWARD;
++		// Always land on the keyframe at or before the target: seek drops then advance
++		// playback to the exact requested time. A forward keyframe search would overshoot
++		// by up to one GOP, making fixed-step seeks (+15 s) land at varying positions.
++		dir = STREAM_SEEK_BACKWARD;
+ 		serprintf("avos_mp_video:avos_mp_video_seek current_pos=%d to pos=%d direction=%d\n", wind_start, pos, dir);
+ 		stream_seek_pos(video->s, pos, dir, STREAM_SEEK_RELAXED );
+ 	}
+diff --git a/Source/stream_video.c b/Source/stream_video.c
+index dcd9a35..5a1ce28 100644
+--- a/Source/stream_video.c
++++ b/Source/stream_video.c
+@@ -5345,7 +5345,9 @@ serprintf("STUFF_ZERO!\n");
+ 		}
+ 		if( !s->seek_skip_initial_play ) {
+ 			int preview_shown = _stream_play_n_frames( s, 10, sc.time, old_time );
+-			if( preview_shown && !first_start && time >= 0 && old_time > target_ts &&
++			// Seeks land on the keyframe at or before the target in both directions,
++			// so refine forward seeks as well, not only backward ones.
++			if( preview_shown && !first_start && time >= 0 &&
+ 			    target_ts > sc.time &&
+ 			    !__atomic_load_n( &s->seek_preview_superseded, __ATOMIC_ACQUIRE ) ) {
+ 				// The keyframe preview provides immediate scrub feedback. Refine it
